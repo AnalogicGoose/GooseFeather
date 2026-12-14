@@ -176,7 +176,7 @@ func _apply_preview() -> void:
 						animated_indexes_to_tint,
 						animated_tint_color,
 						tint_strength,
-						0.01,
+						0.045,
 						anim_palette
 					)
 				else:
@@ -185,7 +185,7 @@ func _apply_preview() -> void:
 						row_indices,
 						row_color,
 						tint_strength,
-						0.01,
+						0.045,
 						palette_texture if row_tex == sprite_texture else null
 					)
 

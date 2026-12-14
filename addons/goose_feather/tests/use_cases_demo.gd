@@ -81,9 +81,9 @@ func _setup_animations() -> void:
 		fire.sprite_frames = frames
 		fire.play(&"default")
 
-	GoosePaletteTint.set_tint(_fire_blue, [0, 1, 2], Color(0.15, 0.78, 1.0, 1.0), 0.92, 0.01, anim_palette)
-	GoosePaletteTint.set_tint(_fire_green, [0, 1, 2], Color(0.25, 0.95, 0.38, 1.0), 0.92, 0.01, anim_palette)
-	GoosePaletteTint.set_tint(_fire_purple, [0, 1, 2], Color(0.78, 0.30, 1.0, 1.0), 0.92, 0.01, anim_palette)
+	GoosePaletteTint.set_tint(_fire_blue, [0, 1, 2], Color(0.15, 0.78, 1.0, 1.0), 0.92, 0.045, anim_palette)
+	GoosePaletteTint.set_tint(_fire_green, [0, 1, 2], Color(0.25, 0.95, 0.38, 1.0), 0.92, 0.045, anim_palette)
+	GoosePaletteTint.set_tint(_fire_purple, [0, 1, 2], Color(0.78, 0.30, 1.0, 1.0), 0.92, 0.045, anim_palette)
 
 
 func _setup_enemies() -> void:

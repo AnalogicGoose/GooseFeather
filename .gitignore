@@ -3,3 +3,5 @@
 /android/
 addons/gitot/
 addons/script-ide/
+addons/godot_mcp/
+.mcp.json

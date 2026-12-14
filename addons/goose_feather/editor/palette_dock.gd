@@ -2,7 +2,8 @@
 class_name GoosePaletteDock
 extends MarginContainer
 ## Editor dock UI for extracting palettes, interactively picking pixel indices,
-## previewing runtime tints, saving N x 1 PNG palettes, and live-syncing scene nodes.
+## painting multi-color/layered mod palettes, saving N x 1 PNG assets by folder,
+## and live-syncing 2D/3D scene nodes.
 
 const SHADER_PATH := "res://addons/goose_feather/shaders/palette_indexed_tint.gdshader"
 const MAX_ACTIVE_INDICES := 32
@@ -24,14 +25,17 @@ void fragment() {
 @onready var _from_node_button: Button = $MainScroll/RootVBox/SourceCard/SourceVBox/SceneNodeRow/FromNodeButton
 @onready var _live_sync_toggle: CheckBox = $MainScroll/RootVBox/SourceCard/SourceVBox/SceneNodeRow/LiveSyncToggle
 @onready var _texture_picker: EditorResourcePicker = $MainScroll/RootVBox/SourceCard/SourceVBox/TexturePicker
-@onready var _output_path_edit: LineEdit = $MainScroll/RootVBox/SourceCard/SourceVBox/OutputRow/OutputPathEdit
-@onready var _browse_button: Button = $MainScroll/RootVBox/SourceCard/SourceVBox/OutputRow/BrowseButton
-@onready var _extract_button: Button = $MainScroll/RootVBox/SourceCard/SourceVBox/PaletteActionsRow/ExtractButton
-@onready var _save_button: Button = $MainScroll/RootVBox/SourceCard/SourceVBox/PaletteActionsRow/SaveButton
+@onready var _folder_path_label: Label = $MainScroll/RootVBox/SourceCard/SourceVBox/FolderPathLabel
+@onready var _variant_name_edit: LineEdit = $MainScroll/RootVBox/SourceCard/SourceVBox/VariantRow/VariantNameEdit
+@onready var _extract_save_button: Button = $MainScroll/RootVBox/SourceCard/SourceVBox/VariantRow/ExtractSaveButton
+@onready var _folder_palettes_option: OptionButton = $MainScroll/RootVBox/SourceCard/SourceVBox/FolderPalettesRow/FolderPalettesOption
+@onready var _load_palette_button: Button = $MainScroll/RootVBox/SourceCard/SourceVBox/FolderPalettesRow/LoadPaletteButton
+@onready var _merge_layer_button: Button = $MainScroll/RootVBox/SourceCard/SourceVBox/FolderPalettesRow/MergeLayerButton
 
 @onready var _palette_card: PanelContainer = $MainScroll/RootVBox/PaletteCard
 @onready var _select_all_button: Button = $MainScroll/RootVBox/PaletteCard/PaletteVBox/PaletteHeaderRow/SelectAllButton
 @onready var _clear_selection_button: Button = $MainScroll/RootVBox/PaletteCard/PaletteVBox/PaletteHeaderRow/ClearSelectionButton
+@onready var _clear_layer_button: Button = $MainScroll/RootVBox/PaletteCard/PaletteVBox/PaletteHeaderRow/ClearLayerButton
 @onready var _selected_label: Label = $MainScroll/RootVBox/PaletteCard/PaletteVBox/SelectedLabel
 @onready var _palette_flow: HFlowContainer = $MainScroll/RootVBox/PaletteCard/PaletteVBox/PaletteScroll/PaletteFlow
 
@@ -54,16 +58,18 @@ void fragment() {
 
 var _palette_data: GoosePaletteData = GoosePaletteData.new()
 var _selected_indices: Array[int] = []
+var _working_mod_colors: Array[Color] = []
 var _swatch_buttons: Array[Button] = []
-var _last_auto_output_path: String = ""
+var _swatch_mod_dots: Array[Panel] = []
+var _active_mod_palette_path: String = ""
 
 var _index_preview_material: ShaderMaterial
 var _tint_preview_material: ShaderMaterial
 var _swatch_normal_style: StyleBoxFlat
 var _swatch_hover_style: StyleBoxFlat
 var _swatch_selected_style: StyleBoxFlat
-var _file_dialog: EditorFileDialog
 var _active_target_node: Node
+var _is_syncing_ui: bool = false
 
 
 func _ready() -> void:
@@ -71,9 +77,10 @@ func _ready() -> void:
 	_setup_materials()
 	_connect_signals()
 	_update_strength_label()
+	_refresh_folder_palettes(null)
 	_update_selection_ui()
 	_on_editor_selection_changed()
-	_set_status("Select a Texture2D or 2D node to extract its palette.")
+	_set_status("Select a Texture2D or 2D/3D node to extract its palette.")
 
 
 func _exit_tree() -> void:
@@ -167,11 +174,12 @@ func _connect_signals() -> void:
 	_from_node_button.pressed.connect(_on_from_node_pressed)
 	_live_sync_toggle.toggled.connect(_on_live_sync_toggled)
 	_texture_picker.resource_changed.connect(_on_texture_changed)
-	_browse_button.pressed.connect(_on_browse_pressed)
-	_extract_button.pressed.connect(_on_extract_pressed)
-	_save_button.pressed.connect(_on_save_pressed)
+	_extract_save_button.pressed.connect(_on_extract_and_save_pressed)
+	_load_palette_button.pressed.connect(_on_load_palette_pressed)
+	_merge_layer_button.pressed.connect(_on_merge_layer_pressed)
 	_select_all_button.pressed.connect(_on_select_all_pressed)
 	_clear_selection_button.pressed.connect(_on_clear_selection_pressed)
+	_clear_layer_button.pressed.connect(_on_clear_layer_pressed)
 	_tint_color_picker.color_changed.connect(_on_tint_changed)
 	_tint_strength_slider.value_changed.connect(_on_strength_changed)
 	_highlight_toggle.toggled.connect(_on_highlight_toggled)
@@ -186,71 +194,45 @@ func _connect_signals() -> void:
 func _on_texture_changed(resource: Resource) -> void:
 	var texture := resource as Texture2D
 	_selected_indices.clear()
+	_working_mod_colors.clear()
+	_active_mod_palette_path = ""
 
 	if texture == null:
 		_palette_data.clear()
 		_rebuild_palette_swatches()
 		_index_preview_rect.texture = null
 		_tint_preview_rect.texture = null
+		_refresh_folder_palettes(null)
 		_update_selection_ui()
 		_set_status("Texture cleared.")
 		return
 
-	var current_path := _output_path_edit.text.strip_edges()
-	if current_path.is_empty() or current_path == _last_auto_output_path:
-		var base_name := texture.resource_path.get_file().get_basename()
-		if base_name.is_empty():
-			base_name = "sprite"
-		_last_auto_output_path = "res://assets/palettes/%s_palette.png" % base_name
-		_output_path_edit.text = _last_auto_output_path
-
-	_extract_from_texture(texture)
-
-
-func _on_browse_pressed() -> void:
-	if not Engine.is_editor_hint():
-		return
-
-	if _file_dialog == null:
-		_file_dialog = EditorFileDialog.new()
-		_file_dialog.file_mode = EditorFileDialog.FILE_MODE_SAVE_FILE
-		_file_dialog.access = EditorFileDialog.ACCESS_RESOURCES
-		_file_dialog.title = "Save Palette PNG"
-		_file_dialog.filters = PackedStringArray(["*.png ; PNG Image"])
-		_file_dialog.file_selected.connect(func(path: String) -> void:
-			_output_path_edit.text = path
-		)
-		add_child(_file_dialog)
-
-	var current_path := _output_path_edit.text.strip_edges()
-	if not current_path.is_empty():
-		_file_dialog.current_path = current_path
-	_file_dialog.popup_centered_ratio(0.55)
-
-
-func _on_extract_pressed() -> void:
-	var texture := _texture_picker.edited_resource as Texture2D
-	if texture == null:
-		_set_status("Select a Texture2D first.", true)
-		push_warning("Goose Feather: Select a Texture2D first.")
-		return
 	_extract_from_texture(texture)
 
 
 func _extract_from_texture(texture: Texture2D) -> void:
 	var colors: Array[Color] = GoosePaletteExtractor.extract_colors(texture)
+	_apply_extracted_colors(texture, colors)
+
+
+func _apply_extracted_colors(texture: Texture2D, colors: Array[Color]) -> void:
 	if colors.is_empty():
 		_palette_data.clear()
+		_working_mod_colors.clear()
 		_rebuild_palette_swatches()
 		_index_preview_rect.texture = texture
 		_tint_preview_rect.texture = texture
+		_refresh_folder_palettes(texture)
 		_update_selection_ui()
 		_set_status("No opaque colors found in texture.", true)
 		return
 
 	var generated_tex: ImageTexture = GoosePaletteGenerator.generate_texture(colors)
-
 	_palette_data.set_palette(texture, colors, generated_tex)
+	_working_mod_colors.resize(colors.size())
+	for i in range(colors.size()):
+		_working_mod_colors[i] = Color(0, 0, 0, 0)
+
 	_selected_indices = _selected_indices.filter(func(idx: int) -> bool:
 		return _palette_data.has_index(idx)
 	)
@@ -258,13 +240,46 @@ func _extract_from_texture(texture: Texture2D) -> void:
 	_rebuild_palette_swatches()
 	_index_preview_rect.texture = texture
 	_tint_preview_rect.texture = texture
+	_refresh_folder_palettes(texture)
 	_sync_previews()
 	_update_selection_ui()
 	_set_status("Extracted %d unique opaque colors." % colors.size())
 
 
+func _refresh_folder_palettes(texture: Texture2D) -> void:
+	_folder_palettes_option.clear()
+	if texture == null:
+		_folder_path_label.text = "Folder: (none)"
+		_folder_palettes_option.add_item("(no palettes)", 0)
+		_load_palette_button.disabled = true
+		_merge_layer_button.disabled = true
+		return
+
+	var folder := GoosePaletteGenerator.get_palette_folder(texture)
+	_folder_path_label.text = "Folder: %s/" % folder
+
+	var mods := GoosePaletteGenerator.list_mod_palettes(texture)
+	if mods.is_empty():
+		_folder_palettes_option.add_item("(no saved mod palettes)", 0)
+		_load_palette_button.disabled = true
+		_merge_layer_button.disabled = true
+		return
+
+	var select_idx := 0
+	for i in range(mods.size()):
+		var p := mods[i]
+		_folder_palettes_option.add_item(p.get_file(), i)
+		_folder_palettes_option.set_item_metadata(i, p)
+		if p == _active_mod_palette_path:
+			select_idx = i
+	_folder_palettes_option.select(select_idx)
+	_load_palette_button.disabled = false
+	_merge_layer_button.disabled = false
+
+
 func _rebuild_palette_swatches() -> void:
 	_swatch_buttons.clear()
+	_swatch_mod_dots.clear()
 	for child in _palette_flow.get_children():
 		_palette_flow.remove_child(child)
 		child.queue_free()
@@ -277,7 +292,7 @@ func _rebuild_palette_swatches() -> void:
 		var btn := Button.new()
 		btn.toggle_mode = true
 		btn.button_pressed = _selected_indices.has(i)
-		btn.custom_minimum_size = Vector2(54, 28)
+		btn.custom_minimum_size = Vector2(58, 28)
 		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		btn.focus_mode = Control.FOCUS_NONE
 		btn.tooltip_text = "Index %d\n#%s\nRGB(%d, %d, %d)" % [
@@ -296,7 +311,7 @@ func _rebuild_palette_swatches() -> void:
 		row.set_anchors_preset(Control.PRESET_FULL_RECT)
 		row.alignment = BoxContainer.ALIGNMENT_CENTER
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_theme_constant_override("separation", 5)
+		row.add_theme_constant_override("separation", 4)
 
 		var chip := Panel.new()
 		chip.custom_minimum_size = Vector2(14, 14)
@@ -314,8 +329,19 @@ func _rebuild_palette_swatches() -> void:
 		idx_label.add_theme_font_size_override("font_size", 11)
 		idx_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
+		var mod_dot := Panel.new()
+		mod_dot.custom_minimum_size = Vector2(6, 6)
+		mod_dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		mod_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		mod_dot.visible = false
+		var dot_style := StyleBoxFlat.new()
+		dot_style.bg_color = Color.WHITE
+		dot_style.set_corner_radius_all(3)
+		mod_dot.add_theme_stylebox_override("panel", dot_style)
+
 		row.add_child(chip)
 		row.add_child(idx_label)
+		row.add_child(mod_dot)
 		btn.add_child(row)
 
 		btn.toggled.connect(func(pressed: bool) -> void:
@@ -323,7 +349,23 @@ func _rebuild_palette_swatches() -> void:
 		)
 
 		_swatch_buttons.append(btn)
+		_swatch_mod_dots.append(mod_dot)
 		_palette_flow.add_child(btn)
+
+	_refresh_swatch_dots()
+
+
+func _refresh_swatch_dots() -> void:
+	for i in range(mini(_swatch_mod_dots.size(), _working_mod_colors.size())):
+		var mod_c := _working_mod_colors[i]
+		var dot := _swatch_mod_dots[i]
+		if mod_c.a > 0.01:
+			dot.visible = true
+			var dot_style := dot.get_theme_stylebox("panel") as StyleBoxFlat
+			if dot_style != null:
+				dot_style.bg_color = mod_c
+		else:
+			dot.visible = false
 
 
 func _set_index_selected(index: int, selected: bool) -> void:
@@ -368,6 +410,16 @@ func _on_clear_selection_pressed() -> void:
 	_update_selection_ui()
 
 
+func _on_clear_layer_pressed() -> void:
+	for i in range(_working_mod_colors.size()):
+		_working_mod_colors[i] = Color(0, 0, 0, 0)
+	_active_mod_palette_path = ""
+	_refresh_swatch_dots()
+	_sync_previews()
+	_update_selection_ui()
+	_set_status("Cleared multi-color layer.")
+
+
 func _on_preview_gui_input(event: InputEvent) -> void:
 	var mb := event as InputEventMouseButton
 	if mb == null or not mb.pressed or mb.button_index != MOUSE_BUTTON_LEFT:
@@ -377,11 +429,9 @@ func _on_preview_gui_input(event: InputEvent) -> void:
 	if texture == null or _palette_data.colors.is_empty():
 		return
 
-	var image := texture.get_image()
+	var image := GoosePaletteExtractor._get_uncompressed_image(texture)
 	if image == null or image.is_empty():
 		return
-	if image.is_compressed():
-		image.decompress()
 
 	var rect_size := _index_preview_rect.size
 	var tex_size := Vector2(image.get_width(), image.get_height())
@@ -416,7 +466,12 @@ func _on_preview_gui_input(event: InputEvent) -> void:
 	_set_index_selected(best_idx, not _selected_indices.has(best_idx))
 
 
-func _on_tint_changed(_color: Color) -> void:
+func _on_tint_changed(color: Color) -> void:
+	for idx in _selected_indices:
+		if idx >= 0 and idx < _working_mod_colors.size():
+			_working_mod_colors[idx] = color
+	_active_mod_palette_path = ""
+	_refresh_swatch_dots()
 	_sync_previews()
 	_update_selection_ui()
 
@@ -435,6 +490,29 @@ func _on_highlight_toggled(_pressed: bool) -> void:
 	_sync_previews()
 
 
+func _has_working_mod_colors() -> bool:
+	for c in _working_mod_colors:
+		if c.a > 0.01:
+			return true
+	return false
+
+
+func _build_effective_mod_colors() -> Array[Color]:
+	var result: Array[Color] = []
+	result.resize(_palette_data.get_color_count())
+	var has_layers := _has_working_mod_colors()
+	var fallback_col := _tint_color_picker.color
+
+	for i in range(result.size()):
+		if has_layers and i < _working_mod_colors.size() and _working_mod_colors[i].a > 0.01:
+			result[i] = _working_mod_colors[i]
+		elif not has_layers and _selected_indices.has(i):
+			result[i] = fallback_col
+		else:
+			result[i] = Color(0, 0, 0, 0)
+	return result
+
+
 func _sync_previews() -> void:
 	var pal_tex := _palette_data.get_palette_texture()
 	if _palette_data.colors.is_empty() or pal_tex == null:
@@ -447,24 +525,35 @@ func _sync_previews() -> void:
 
 	var tint := _tint_color_picker.color
 	var strength := float(_tint_strength_slider.value)
+	var use_layers := _has_working_mod_colors()
+	var mod_tex: Texture2D = null
+	if use_layers:
+		mod_tex = GoosePaletteGenerator.generate_texture(_build_effective_mod_colors())
 
+	var tol := GoosePaletteTint.get_recommended_tolerance(_active_target_node) if is_instance_valid(_active_target_node) else 0.045
+
+	_index_preview_material.set_shader_parameter("use_mod_palette", false)
 	_index_preview_material.set_shader_parameter("palette_tex", pal_tex)
 	_index_preview_material.set_shader_parameter("palette_size", _palette_data.get_color_count())
+	_index_preview_material.set_shader_parameter("color_tolerance", tol)
 	_index_preview_material.set_shader_parameter("active_count", _selected_indices.size())
 	_index_preview_material.set_shader_parameter("active_indices", padded)
 	_index_preview_material.set_shader_parameter("highlight_mode", _highlight_toggle.button_pressed)
 	_index_preview_material.set_shader_parameter("tint_color", tint)
 	_index_preview_material.set_shader_parameter("tint_strength", 0.0)
 
+	_tint_preview_material.set_shader_parameter("use_mod_palette", use_layers)
 	_tint_preview_material.set_shader_parameter("palette_tex", pal_tex)
+	_tint_preview_material.set_shader_parameter("mod_palette_tex", mod_tex)
 	_tint_preview_material.set_shader_parameter("palette_size", _palette_data.get_color_count())
+	_tint_preview_material.set_shader_parameter("color_tolerance", tol)
 	_tint_preview_material.set_shader_parameter("active_count", _selected_indices.size())
 	_tint_preview_material.set_shader_parameter("active_indices", padded)
 	_tint_preview_material.set_shader_parameter("highlight_mode", false)
 	_tint_preview_material.set_shader_parameter("tint_color", tint)
 	_tint_preview_material.set_shader_parameter("tint_strength", strength)
 
-	if _live_sync_toggle.button_pressed and is_instance_valid(_active_target_node):
+	if not _is_syncing_ui and _live_sync_toggle.button_pressed and is_instance_valid(_active_target_node):
 		_apply_tint_to_node(_active_target_node, true)
 
 
@@ -473,17 +562,18 @@ func _on_editor_selection_changed() -> void:
 		return
 
 	var selection := EditorInterface.get_selection().get_selected_nodes()
-	_active_target_node = null
+	var found_node: Node = null
 
 	for node in selection:
 		if GoosePaletteTint.is_tintable_node(node) and GoosePaletteTint.resolve_texture(node) != null:
-			_active_target_node = node
+			found_node = node
 			break
 
-	if _active_target_node != null:
-		_selected_node_label.text = "Node: %s (%s)" % [_active_target_node.name, _active_target_node.get_class()]
-		_from_node_button.disabled = false
+	if found_node != null:
+		if found_node != _active_target_node:
+			load_from_node(found_node)
 	else:
+		_active_target_node = null
 		_selected_node_label.text = "Node: (select a 2D/3D textured node)"
 		_from_node_button.disabled = true
 
@@ -498,7 +588,7 @@ func _on_from_node_pressed() -> void:
 func _on_live_sync_toggled(pressed: bool) -> void:
 	if pressed and is_instance_valid(_active_target_node):
 		_apply_tint_to_node(_active_target_node, true)
-		_set_status("Live sync enabled for '%s'." % _active_target_node.name)
+		_set_status("Auto-sync enabled for '%s'." % _active_target_node.name)
 
 
 ## Loads [param texture] into the dock and extracts its palette.
@@ -519,73 +609,134 @@ func load_from_node(node: Node) -> void:
 		_set_status("Node '%s' has no Texture2D." % node.name, true)
 		return
 
+	_is_syncing_ui = true
 	_active_target_node = node
 	_selected_node_label.text = "Node: %s (%s)" % [node.name, node.get_class()]
 	_from_node_button.disabled = false
 
 	_texture_picker.edited_resource = tex
-	_on_texture_changed(tex)
+	_selected_indices.clear()
+	_active_mod_palette_path = ""
+
+	var colors: Array[Color] = []
+	if node is AnimatedSprite2D:
+		var anim2d := node as AnimatedSprite2D
+		colors = GoosePaletteExtractor.extract_colors_from_sprite_frames(anim2d.sprite_frames, anim2d.animation)
+	elif node is AnimatedSprite3D:
+		var anim3d := node as AnimatedSprite3D
+		colors = GoosePaletteExtractor.extract_colors_from_sprite_frames(anim3d.sprite_frames, anim3d.animation)
+	else:
+		colors = GoosePaletteExtractor.extract_colors(tex)
+
+	_apply_extracted_colors(tex, colors)
 
 	var mat := GoosePaletteTint.get_tint_material(node)
 	if mat != null:
-		var raw_tint = mat.get_shader_parameter("tint_color")
-		if raw_tint is Color:
-			_tint_color_picker.color = raw_tint
 		var raw_strength = mat.get_shader_parameter("tint_strength")
 		if raw_strength is float or raw_strength is int:
 			_tint_strength_slider.value = float(raw_strength)
 			_update_strength_label()
 
-		var active_count := int(mat.get_shader_parameter("active_count"))
-		var raw_indices = mat.get_shader_parameter("active_indices")
-		_selected_indices.clear()
-		if raw_indices is Array or raw_indices is PackedInt32Array:
-			for i in range(mini(active_count, raw_indices.size())):
-				var idx := int(raw_indices[i])
-				if _palette_data.has_index(idx) and not _selected_indices.has(idx):
-					_selected_indices.append(idx)
-			_selected_indices.sort()
+		var use_mod := bool(mat.get_shader_parameter("use_mod_palette"))
+		if use_mod:
+			var mod_tex := mat.get_shader_parameter("mod_palette_tex") as Texture2D
+			if mod_tex != null:
+				_active_mod_palette_path = mod_tex.resource_path
+				if not _active_mod_palette_path.is_empty():
+					_variant_name_edit.text = _active_mod_palette_path.get_file().get_basename()
+				_load_mod_colors_into_working(mod_tex)
+		else:
+			var raw_tint = mat.get_shader_parameter("tint_color")
+			if raw_tint is Color:
+				_tint_color_picker.color = raw_tint
 
-		for i in range(_swatch_buttons.size()):
-			_swatch_buttons[i].set_pressed_no_signal(_selected_indices.has(i))
+			var active_count := int(mat.get_shader_parameter("active_count"))
+			var raw_indices = mat.get_shader_parameter("active_indices")
+			if raw_indices is Array or raw_indices is PackedInt32Array:
+				for i in range(mini(active_count, raw_indices.size())):
+					var idx := int(raw_indices[i])
+					if _palette_data.has_index(idx) and not _selected_indices.has(idx):
+						_selected_indices.append(idx)
+				_selected_indices.sort()
 
-		_sync_previews()
-		_update_selection_ui()
+			for i in range(_swatch_buttons.size()):
+				_swatch_buttons[i].set_pressed_no_signal(_selected_indices.has(i))
 
-	_set_status("Loaded '%s' (%s)." % [node.name, tex.resource_path.get_file()])
+	_refresh_folder_palettes(tex)
+	_sync_previews()
+	_update_selection_ui()
+	_is_syncing_ui = false
+
+	_set_status("Inspecting '%s' (%d colors)." % [node.name, _palette_data.get_color_count()])
+
+
+func _load_mod_colors_into_working(mod_tex: Texture2D, merge_mode: bool = false) -> void:
+	if mod_tex == null:
+		return
+	var img := GoosePaletteExtractor._get_uncompressed_image(mod_tex)
+	if img == null or img.is_empty():
+		return
+
+	var limit := mini(_working_mod_colors.size(), img.get_width())
+	for i in range(limit):
+		var c := img.get_pixel(i, 0)
+		if c.a > 0.01:
+			_working_mod_colors[i] = c
+			if not _selected_indices.has(i) and _selected_indices.size() < MAX_ACTIVE_INDICES:
+				_selected_indices.append(i)
+		elif not merge_mode:
+			_working_mod_colors[i] = Color(0, 0, 0, 0)
+	_selected_indices.sort()
+	for i in range(_swatch_buttons.size()):
+		_swatch_buttons[i].set_pressed_no_signal(_selected_indices.has(i))
+	_refresh_swatch_dots()
 
 
 func _apply_tint_to_node(target_node: Node, mark_unsaved: bool = true) -> void:
 	if not is_instance_valid(target_node) or _palette_data.colors.is_empty():
 		return
 
-	var pal_tex: Texture2D = null
-	var pal_path := _output_path_edit.text.strip_edges()
-	if not pal_path.is_empty() and ResourceLoader.exists(pal_path):
-		pal_tex = load(pal_path) as Texture2D
-	if pal_tex == null:
-		pal_tex = _palette_data.get_palette_texture()
+	var strength := float(_tint_strength_slider.value)
+	if not _active_mod_palette_path.is_empty() and ResourceLoader.exists(_active_mod_palette_path):
+		var mod_tex := load(_active_mod_palette_path) as Texture2D
+		var base_path := GoosePaletteGenerator.get_base_palette_path(_palette_data.source_texture)
+		var base_tex := load(base_path) as Texture2D if ResourceLoader.exists(base_path) else _palette_data.get_palette_texture()
+		if mod_tex != null:
+			GoosePaletteTint.apply_palette(target_node, mod_tex, base_tex, strength)
+			if mark_unsaved and Engine.is_editor_hint():
+				EditorInterface.mark_scene_as_unsaved()
+			return
 
-	GoosePaletteTint.set_tint(
-		target_node,
-		_selected_indices,
-		_tint_color_picker.color,
-		float(_tint_strength_slider.value),
-		0.01,
-		pal_tex
-	)
+	if _has_working_mod_colors():
+		var mod_img_tex := GoosePaletteGenerator.generate_texture(_build_effective_mod_colors())
+		GoosePaletteTint.apply_palette(target_node, mod_img_tex, _palette_data.get_palette_texture(), strength)
+	else:
+		GoosePaletteTint.set_tint(
+			target_node,
+			_selected_indices,
+			_tint_color_picker.color,
+			strength,
+			-1.0,
+			_palette_data.get_palette_texture()
+		)
 
 	if mark_unsaved and Engine.is_editor_hint():
 		EditorInterface.mark_scene_as_unsaved()
 
 
 func _build_set_tint_call() -> String:
-	var c := _tint_color_picker.color
 	var strength := snappedf(float(_tint_strength_slider.value), 0.01)
-	var pal_path := _output_path_edit.text.strip_edges()
-	var color_expr := "Color(%.3f, %.3f, %.3f, %.3f)" % [c.r, c.g, c.b, c.a]
+	if not _active_mod_palette_path.is_empty():
+		return "GoosePaletteTint.apply_palette(sprite, preload(\"%s\"), null, %.2f)" % [
+			_active_mod_palette_path,
+			strength
+		]
 
-	if pal_path.is_empty():
+	var c := _tint_color_picker.color
+	var color_expr := "Color(%.3f, %.3f, %.3f, %.3f)" % [c.r, c.g, c.b, c.a]
+	var tex := _palette_data.source_texture
+	var base_path := GoosePaletteGenerator.get_base_palette_path(tex) if tex != null else ""
+	if base_path.is_empty() or not ResourceLoader.exists(base_path):
 		return "GoosePaletteTint.set_tint(sprite, %s, %s, %.2f)" % [
 			str(_selected_indices),
 			color_expr,
@@ -596,7 +747,7 @@ func _build_set_tint_call() -> String:
 		str(_selected_indices),
 		color_expr,
 		strength,
-		pal_path
+		base_path
 	]
 
 
@@ -615,30 +766,101 @@ func _set_status(message: String, is_warning: bool = false) -> void:
 
 func _on_copy_code_pressed() -> void:
 	DisplayServer.clipboard_set(_build_set_tint_call())
-	_set_status("Copied set_tint() snippet to clipboard.")
-	print("Goose Feather: Copied set_tint() snippet to clipboard.")
+	_set_status("Copied snippet to clipboard.")
+	print("Goose Feather: Copied snippet to clipboard.")
 
 
-func _on_save_pressed() -> void:
+func _on_load_palette_pressed() -> void:
+	var idx := _folder_palettes_option.selected
+	if idx < 0:
+		return
+	var pal_path := str(_folder_palettes_option.get_item_metadata(idx))
+	if pal_path.is_empty() or not ResourceLoader.exists(pal_path):
+		return
+
+	var mod_tex := load(pal_path) as Texture2D
+	if mod_tex == null:
+		return
+
+	_active_mod_palette_path = pal_path
+	_variant_name_edit.text = pal_path.get_file().get_basename()
+	_is_syncing_ui = true
+	_load_mod_colors_into_working(mod_tex, false)
+	_sync_previews()
+	_update_selection_ui()
+	_is_syncing_ui = false
+
+	if is_instance_valid(_active_target_node):
+		_apply_tint_to_node(_active_target_node, true)
+		_set_status("Loaded '%s' by reference onto '%s'." % [pal_path.get_file(), _active_target_node.name])
+	else:
+		_set_status("Loaded '%s'." % pal_path.get_file())
+
+
+func _on_merge_layer_pressed() -> void:
+	var idx := _folder_palettes_option.selected
+	if idx < 0:
+		return
+	var pal_path := str(_folder_palettes_option.get_item_metadata(idx))
+	if pal_path.is_empty() or not ResourceLoader.exists(pal_path):
+		return
+
+	var mod_tex := load(pal_path) as Texture2D
+	if mod_tex == null:
+		return
+
+	_active_mod_palette_path = ""
+	_load_mod_colors_into_working(mod_tex, true)
+	_sync_previews()
+	_update_selection_ui()
+	_set_status("Merged layer '%s' into working palette." % pal_path.get_file())
+
+
+func _on_extract_and_save_pressed() -> void:
+	var texture := _texture_picker.edited_resource as Texture2D
+	if texture == null:
+		_set_status("Select a Texture2D first.", true)
+		push_warning("Goose Feather: Select a Texture2D first.")
+		return
+
 	if _palette_data.colors.is_empty():
-		_set_status("Extract a palette before saving.", true)
-		push_warning("Goose Feather: Extract a palette before saving.")
+		_extract_from_texture(texture)
+	if _palette_data.colors.is_empty():
 		return
 
-	var output_path := _output_path_edit.text.strip_edges()
-	if output_path.is_empty():
-		_set_status("Output path cannot be empty.", true)
-		push_error("Goose Feather: Output path cannot be empty.")
+	var folder := GoosePaletteGenerator.get_palette_folder(texture)
+	var base_path := GoosePaletteGenerator.get_base_palette_path(texture)
+	var variant_name := _variant_name_edit.text.strip_edges().to_snake_case()
+	if variant_name.is_empty() or variant_name == "palette_base":
+		variant_name = "mod_palette"
+		_variant_name_edit.text = variant_name
+	var mod_path := "%s/%s.png" % [folder, variant_name]
+
+	var base_err := GoosePaletteGenerator.save_palette(_palette_data.colors, base_path)
+	if base_err != OK:
+		_set_status("Failed to save base palette.", true)
 		return
 
-	var err := GoosePaletteGenerator.save_palette(_palette_data.colors, output_path)
-	if err != OK:
-		_set_status("Failed to save palette: %s" % error_string(err), true)
+	var mod_colors := _build_effective_mod_colors()
+	var mod_err := GoosePaletteGenerator.save_palette(mod_colors, mod_path)
+	if mod_err != OK:
+		_set_status("Failed to save mod palette.", true)
 		return
 
 	if Engine.is_editor_hint():
 		EditorInterface.get_resource_filesystem().scan()
+		# Force-reload cached Texture2D resources so all nodes referencing this palette update immediately
+		if ResourceLoader.exists(base_path):
+			ResourceLoader.load(base_path, "", ResourceLoader.CACHE_MODE_REPLACE)
+		if ResourceLoader.exists(mod_path):
+			ResourceLoader.load(mod_path, "", ResourceLoader.CACHE_MODE_REPLACE)
 
+	_active_mod_palette_path = mod_path
+	_refresh_folder_palettes(texture)
 	_update_selection_ui()
-	_set_status("Saved palette to %s" % output_path)
-	print("Goose Feather: Palette saved to %s" % output_path)
+
+	if is_instance_valid(_active_target_node) and _live_sync_toggle.button_pressed:
+		_apply_tint_to_node(_active_target_node, true)
+
+	_set_status("Saved palette_base.png + %s.png in %s" % [variant_name, folder])
+	print("Goose Feather: Saved '%s' and '%s'." % [base_path, mod_path])

@@ -11,23 +11,40 @@ const PALETTE_GENERATOR = preload("res://addons/goose_feather/core/palette_gener
 static var _runtime_palette_cache: Dictionary = {}
 
 
+## Returns an adaptive color tolerance for [param target].
+## Animated sprites and VRAM-compressed textures use a slightly wider tolerance (0.05)
+## so compression/atlas sampling artifacts still match extracted base colors cleanly.
+static func get_recommended_tolerance(target: Node, explicit_tolerance: float = -1.0) -> float:
+	if explicit_tolerance >= 0.0:
+		return explicit_tolerance
+	if target is AnimatedSprite2D or target is AnimatedSprite3D:
+		return 0.05
+	var tex := resolve_texture(target)
+	if tex is AtlasTexture or tex is CompressedTexture2D:
+		return 0.045
+	return 0.02
+
+
 ## Applies a runtime tint to the specified palette color indices on a 2D or 3D node.
 ## If palette_texture is omitted (null), it resolves or generates one from the target's texture.
+## Pass a negative [param tolerance] to auto-adapt based on whether the target is animated/compressed.
 static func set_tint(
 	target: Node,
 	indexes_to_change: Array,
 	tint: Color,
 	strength: float = 0.85,
-	tolerance: float = 0.01,
+	tolerance: float = -1.0,
 	palette_texture: Texture2D = null
 ) -> void:
 	if not is_instance_valid(target):
 		return
 
+	var resolved_tolerance := get_recommended_tolerance(target, tolerance)
+
 	var source_texture := resolve_texture(target)
 	var resolved_palette := palette_texture
-	if resolved_palette == null and source_texture != null:
-		resolved_palette = _resolve_palette_from_texture(source_texture)
+	if resolved_palette == null:
+		resolved_palette = _resolve_palette_for_target(target, source_texture)
 
 	if resolved_palette == null:
 		push_warning("Goose Feather: Could not resolve or generate palette_texture for target.")
@@ -60,14 +77,91 @@ static func set_tint(
 		)
 		material.set_shader_parameter("source_tex", shader_source)
 
+	material.set_shader_parameter("use_mod_palette", false)
 	material.set_shader_parameter("palette_tex", resolved_palette)
 	material.set_shader_parameter("palette_size", palette_size)
-	material.set_shader_parameter("color_tolerance", tolerance)
+	material.set_shader_parameter("color_tolerance", resolved_tolerance)
 	material.set_shader_parameter("active_count", valid_indices.size())
 	material.set_shader_parameter("active_indices", padded_indices)
 	material.set_shader_parameter("tint_color", tint)
 	material.set_shader_parameter("tint_strength", clampf(strength, 0.0, 1.0))
 	material.set_shader_parameter("highlight_mode", false)
+
+
+## Applies a multi-color / layered N x 1 mod palette texture by reference.
+## [param mod_palette] must belong to [param target]'s palette folder if loaded from disk.
+static func apply_palette(
+	target: Node,
+	mod_palette: Texture2D,
+	base_palette: Texture2D = null,
+	strength: float = 0.85,
+	tolerance: float = -1.0
+) -> void:
+	if not is_instance_valid(target) or mod_palette == null:
+		return
+
+	var resolved_tolerance := get_recommended_tolerance(target, tolerance)
+
+	var source_texture := resolve_texture(target)
+	if source_texture != null and not mod_palette.resource_path.is_empty():
+		if not PALETTE_GENERATOR.is_palette_valid_for_texture(mod_palette.resource_path, source_texture):
+			push_warning(
+				"Goose Feather: Palette '%s' does not belong to '%s' folder (%s)." % [
+					mod_palette.resource_path,
+					source_texture.resource_path.get_file(),
+					PALETTE_GENERATOR.get_palette_folder(source_texture)
+				]
+			)
+			return
+
+	var resolved_base := base_palette
+	if resolved_base == null:
+		var base_path := PALETTE_GENERATOR.get_base_palette_path(source_texture) if source_texture != null else ""
+		if not base_path.is_empty() and ResourceLoader.exists(base_path):
+			resolved_base = load(base_path) as Texture2D
+		else:
+			resolved_base = _resolve_palette_for_target(target, source_texture)
+
+	if resolved_base == null:
+		push_warning("Goose Feather: Could not resolve base palette for target.")
+		return
+
+	var is_3d := target is GeometryInstance3D
+	var material := _ensure_tint_material(target, is_3d)
+	if material == null:
+		return
+
+	var image := resolved_base.get_image()
+	var palette_size := image.get_width() if image != null and not image.is_empty() else 1
+
+	if is_3d and source_texture != null:
+		var shader_source := (
+			(source_texture as AtlasTexture).atlas
+			if source_texture is AtlasTexture and target is AnimatedSprite3D
+			else source_texture
+		)
+		material.set_shader_parameter("source_tex", shader_source)
+
+	material.set_shader_parameter("use_mod_palette", true)
+	material.set_shader_parameter("palette_tex", resolved_base)
+	material.set_shader_parameter("mod_palette_tex", mod_palette)
+	material.set_shader_parameter("palette_size", palette_size)
+	material.set_shader_parameter("color_tolerance", resolved_tolerance)
+	material.set_shader_parameter("tint_strength", clampf(strength, 0.0, 1.0))
+	material.set_shader_parameter("highlight_mode", false)
+
+
+## Combines multiple mod palettes in order and applies the merged multi-layer palette to [param target].
+static func apply_multi_palette(
+	target: Node,
+	mod_palettes: Array[Texture2D],
+	base_palette: Texture2D = null,
+	strength: float = 0.85,
+	tolerance: float = -1.0
+) -> void:
+	var merged := PALETTE_GENERATOR.merge_mod_palettes(mod_palettes)
+	if merged != null:
+		apply_palette(target, merged, base_palette, strength, tolerance)
 
 
 ## Resolves the primary Texture2D from a built-in 2D/3D node or a custom user node.
@@ -193,6 +287,35 @@ static func _ensure_tint_material(target: Node, is_3d: bool) -> ShaderMaterial:
 			(target as CanvasItem).material = existing
 
 	return existing
+
+
+static func _resolve_palette_for_target(target: Node, source_texture: Texture2D) -> Texture2D:
+	if target is AnimatedSprite2D:
+		var anim2d := target as AnimatedSprite2D
+		if anim2d.sprite_frames != null:
+			var key := "anim:%d:%s" % [anim2d.sprite_frames.get_instance_id(), anim2d.animation]
+			if _runtime_palette_cache.has(key):
+				return _runtime_palette_cache[key] as Texture2D
+			var cols := PALETTE_EXTRACTOR.extract_colors_from_sprite_frames(anim2d.sprite_frames, anim2d.animation)
+			if not cols.is_empty():
+				var gen := PALETTE_GENERATOR.generate_texture(cols)
+				if gen != null:
+					_runtime_palette_cache[key] = gen
+				return gen
+	elif target is AnimatedSprite3D:
+		var anim3d := target as AnimatedSprite3D
+		if anim3d.sprite_frames != null:
+			var key := "anim:%d:%s" % [anim3d.sprite_frames.get_instance_id(), anim3d.animation]
+			if _runtime_palette_cache.has(key):
+				return _runtime_palette_cache[key] as Texture2D
+			var cols := PALETTE_EXTRACTOR.extract_colors_from_sprite_frames(anim3d.sprite_frames, anim3d.animation)
+			if not cols.is_empty():
+				var gen := PALETTE_GENERATOR.generate_texture(cols)
+				if gen != null:
+					_runtime_palette_cache[key] = gen
+				return gen
+
+	return _resolve_palette_from_texture(source_texture)
 
 
 static func _resolve_palette_from_texture(source_texture: Texture2D) -> Texture2D:

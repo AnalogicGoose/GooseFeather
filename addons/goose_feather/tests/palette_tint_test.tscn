@@ -1,258 +1,709 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://3cyasoy8j0di"]
 
-[ext_resource type="Script" path="res://addons/goose_feather/tests/palette_tint_test.gd" id="1_test_script"]
-[ext_resource type="Script" path="res://addons/goose_feather/tests/custom_textured_node_2d.gd" id="2_custom_2d"]
-[ext_resource type="Script" path="res://addons/goose_feather/tests/custom_textured_node_3d.gd" id="3_custom_3d"]
+[ext_resource type="Script" uid="uid://bwskhhclwc2fk" path="res://addons/goose_feather/tests/palette_tint_test.gd" id="1_test_script"]
+[ext_resource type="Script" uid="uid://cywbin54twgv5" path="res://addons/goose_feather/tests/custom_textured_node_2d.gd" id="2_custom_2d"]
+[ext_resource type="Texture2D" uid="uid://pgj8vfpj6tc5" path="res://assets/sprites/weapons/wpn_staff_blue.png" id="2_h8b57"]
+[ext_resource type="Script" uid="uid://bnnjrgma5tpb2" path="res://addons/goose_feather/tests/custom_textured_node_3d.gd" id="3_custom_3d"]
+[ext_resource type="Shader" uid="uid://bav26en8m6ayb" path="res://addons/goose_feather/shaders/palette_indexed_tint.gdshader" id="3_frd3j"]
+[ext_resource type="Texture2D" uid="uid://d06tsy1qxp2hv" path="res://assets/sprites/props/campfire_16x16.png" id="4_phkv5"]
+[ext_resource type="Texture2D" uid="uid://boklhiqs1414d" path="res://assets/sprites/items/item_potion_red.png" id="5_83c1j"]
+[ext_resource type="Texture2D" uid="uid://oe7v35ii8vrs" path="res://assets/sprites/armor_shields/gear_shild_iron.png" id="6_ybshi"]
+[ext_resource type="Texture2D" uid="uid://dojlh80rte165" path="res://assets/sprites/weapons/wpn_sword_copper.png" id="7_ansse"]
+[ext_resource type="Texture2D" uid="uid://c7xx3uproscj" path="res://assets/sprites/items/item_vial_blue.png" id="8_2l44a"]
+[ext_resource type="Texture2D" uid="uid://bfvi02kojsa00" path="res://assets/sprites/weapons/wpn_dagger.png" id="9_j56jo"]
+[ext_resource type="Texture2D" uid="uid://cgopx2ponr1qi" path="res://assets/sprites/enemies/enemy_ghost.png" id="11_k02gl"]
+[ext_resource type="Texture2D" uid="uid://cqcal03735mv8" path="res://assets/sprites/weapons/wpn_axe_double_bit.png" id="12_x88t4"]
+[ext_resource type="Shader" uid="uid://ca73wg21wdkgx" path="res://addons/goose_feather/shaders/palette_indexed_tint_3d.gdshader" id="13_4614r"]
+[ext_resource type="Texture2D" uid="uid://chtnrxmaowwkd" path="res://assets/sprites/enemies/enemy_lich.png" id="14_av734"]
+[ext_resource type="Texture2D" uid="uid://c2xhttrclo1r7" path="res://assets/sprites/items/item_potion_blue.png" id="15_dpo23"]
 
-[node name="PaletteTintTest" type="Node2D"]
+[sub_resource type="Image" id="Image_h8b57"]
+data = {
+"data": PackedByteArray(66, 36, 49, 255, 115, 227, 255, 255, 82, 40, 41, 255, 115, 104, 101, 255, 181, 231, 222, 255, 148, 167, 162, 255, 189, 109, 74, 255),
+"format": "RGBA8",
+"height": 1,
+"mipmaps": false,
+"width": 7
+}
+
+[sub_resource type="ImageTexture" id="ImageTexture_frd3j"]
+image = SubResource("Image_h8b57")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_lpw5q"]
+resource_local_to_scene = true
+shader = ExtResource("3_frd3j")
+shader_parameter/palette_tex = SubResource("ImageTexture_frd3j")
+shader_parameter/use_mod_palette = false
+shader_parameter/palette_size = 7
+shader_parameter/color_tolerance = 0.01
+shader_parameter/active_count = 2
+shader_parameter/active_indices = Array[int]([1, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1])
+shader_parameter/tint_color = Color(1, 0.25, 0.25, 1)
+shader_parameter/tint_strength = 0.85
+shader_parameter/highlight_mode = false
+shader_parameter/highlight_color = Color(1, 0.9, 0.1, 1)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_phkv5"]
+atlas = ExtResource("4_phkv5")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_83c1j"]
+atlas = ExtResource("4_phkv5")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ybshi"]
+atlas = ExtResource("4_phkv5")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ansse"]
+atlas = ExtResource("4_phkv5")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_2l44a"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_phkv5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_83c1j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ybshi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ansse")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 8.0
+}]
+
+[sub_resource type="Image" id="Image_j56jo"]
+data = {
+"data": PackedByteArray(206, 69, 74, 255, 208, 70, 71, 255, 214, 125, 41, 255, 206, 73, 66, 255, 208, 121, 63, 255, 206, 73, 58, 255, 214, 219, 74, 255, 214, 219, 58, 255, 206, 73, 74, 255, 206, 120, 69, 255, 206, 215, 74, 255, 197, 219, 66, 255, 203, 121, 66, 255, 132, 77, 49, 255, 93, 65, 63, 255, 129, 85, 69, 255, 165, 105, 74, 255, 66, 36, 49, 255, 58, 45, 58, 255, 208, 121, 66, 255, 214, 219, 66, 255, 203, 121, 69, 255, 197, 219, 74, 255),
+"format": "RGBA8",
+"height": 1,
+"mipmaps": false,
+"width": 23
+}
+
+[sub_resource type="ImageTexture" id="ImageTexture_k02gl"]
+image = SubResource("Image_j56jo")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mgx6j"]
+resource_local_to_scene = true
+shader = ExtResource("3_frd3j")
+shader_parameter/palette_tex = SubResource("ImageTexture_k02gl")
+shader_parameter/use_mod_palette = false
+shader_parameter/palette_size = 23
+shader_parameter/color_tolerance = 0.01
+shader_parameter/active_count = 9
+shader_parameter/active_indices = Array[int]([0, 1, 2, 6, 7, 10, 11, 20, 22, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1])
+shader_parameter/tint_color = Color(0.15, 0.75, 1, 1)
+shader_parameter/tint_strength = 0.85
+shader_parameter/highlight_mode = false
+shader_parameter/highlight_color = Color(1, 0.9, 0.1, 1)
+
+[sub_resource type="Image" id="Image_x88t4"]
+data = {
+"data": PackedByteArray(63, 38, 49, 255, 189, 108, 74, 255, 234, 165, 108, 255, 139, 155, 180, 255, 192, 203, 220, 255, 255, 112, 109, 255, 232, 69, 55, 255),
+"format": "RGBA8",
+"height": 1,
+"mipmaps": false,
+"width": 7
+}
+
+[sub_resource type="ImageTexture" id="ImageTexture_4614r"]
+image = SubResource("Image_x88t4")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_d612y"]
+resource_local_to_scene = true
+shader = ExtResource("3_frd3j")
+shader_parameter/palette_tex = SubResource("ImageTexture_4614r")
+shader_parameter/use_mod_palette = false
+shader_parameter/palette_size = 7
+shader_parameter/color_tolerance = 0.01
+shader_parameter/active_count = 3
+shader_parameter/active_indices = Array[int]([1, 2, 3, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1])
+shader_parameter/tint_color = Color(0.2, 0.9, 0.4, 1)
+shader_parameter/tint_strength = 0.85
+shader_parameter/highlight_mode = false
+shader_parameter/highlight_color = Color(1, 0.9, 0.1, 1)
+
+[sub_resource type="Image" id="Image_av734"]
+data = {
+"data": PackedByteArray(63, 38, 49, 255, 139, 155, 180, 255, 192, 203, 220, 255),
+"format": "RGBA8",
+"height": 1,
+"mipmaps": false,
+"width": 3
+}
+
+[sub_resource type="ImageTexture" id="ImageTexture_dpo23"]
+image = SubResource("Image_av734")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_7a1ia"]
+resource_local_to_scene = true
+shader = ExtResource("3_frd3j")
+shader_parameter/palette_tex = SubResource("ImageTexture_dpo23")
+shader_parameter/use_mod_palette = false
+shader_parameter/palette_size = 3
+shader_parameter/color_tolerance = 0.01
+shader_parameter/active_count = 2
+shader_parameter/active_indices = Array[int]([1, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1])
+shader_parameter/tint_color = Color(0.95, 0.78, 0.22, 1)
+shader_parameter/tint_strength = 0.85
+shader_parameter/highlight_mode = false
+shader_parameter/highlight_color = Color(1, 0.9, 0.1, 1)
+
+[sub_resource type="Image" id="Image_pkucr"]
+data = {
+"data": PackedByteArray(63, 38, 49, 255, 189, 108, 74, 255, 234, 165, 108, 255, 232, 69, 55, 255, 192, 203, 220, 255),
+"format": "RGBA8",
+"height": 1,
+"mipmaps": false,
+"width": 5
+}
+
+[sub_resource type="ImageTexture" id="ImageTexture_7r0qw"]
+image = SubResource("Image_pkucr")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hafug"]
+resource_local_to_scene = true
+shader = ExtResource("3_frd3j")
+shader_parameter/palette_tex = SubResource("ImageTexture_7r0qw")
+shader_parameter/use_mod_palette = false
+shader_parameter/palette_size = 5
+shader_parameter/color_tolerance = 0.01
+shader_parameter/active_count = 2
+shader_parameter/active_indices = Array[int]([1, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1])
+shader_parameter/tint_color = Color(0.55, 0.35, 0.95, 1)
+shader_parameter/tint_strength = 0.85
+shader_parameter/highlight_mode = false
+shader_parameter/highlight_color = Color(1, 0.9, 0.1, 1)
+
+[sub_resource type="Image" id="Image_lpw5q"]
+data = {
+"data": PackedByteArray(63, 38, 49, 255, 189, 108, 74, 255, 234, 165, 108, 255, 192, 203, 220, 255, 139, 155, 180, 255, 117, 227, 255, 255, 0, 153, 219, 255),
+"format": "RGBA8",
+"height": 1,
+"mipmaps": false,
+"width": 7
+}
+
+[sub_resource type="ImageTexture" id="ImageTexture_1kqwi"]
+image = SubResource("Image_lpw5q")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hmdtc"]
+resource_local_to_scene = true
+shader = ExtResource("3_frd3j")
+shader_parameter/palette_tex = SubResource("ImageTexture_1kqwi")
+shader_parameter/use_mod_palette = false
+shader_parameter/palette_size = 7
+shader_parameter/color_tolerance = 0.01
+shader_parameter/active_count = 2
+shader_parameter/active_indices = Array[int]([1, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1])
+shader_parameter/tint_color = Color(0.95, 0.35, 0.8, 1)
+shader_parameter/tint_strength = 0.85
+shader_parameter/highlight_mode = false
+shader_parameter/highlight_color = Color(1, 0.9, 0.1, 1)
+
+[sub_resource type="Image" id="Image_a6hl8"]
+data = {
+"data": PackedByteArray(63, 38, 49, 255, 192, 203, 220, 255, 139, 155, 180, 255, 189, 108, 74, 255),
+"format": "RGBA8",
+"height": 1,
+"mipmaps": false,
+"width": 4
+}
+
+[sub_resource type="ImageTexture" id="ImageTexture_2d7tk"]
+image = SubResource("Image_a6hl8")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_x1aud"]
+resource_local_to_scene = true
+shader = ExtResource("3_frd3j")
+shader_parameter/palette_tex = SubResource("ImageTexture_2d7tk")
+shader_parameter/use_mod_palette = false
+shader_parameter/palette_size = 4
+shader_parameter/color_tolerance = 0.01
+shader_parameter/active_count = 2
+shader_parameter/active_indices = Array[int]([1, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1])
+shader_parameter/tint_color = Color(0.2, 0.85, 0.9, 1)
+shader_parameter/tint_strength = 0.85
+shader_parameter/highlight_mode = false
+shader_parameter/highlight_color = Color(1, 0.9, 0.1, 1)
+
+[sub_resource type="Image" id="Image_kdk8a"]
+data = {
+"data": PackedByteArray(63, 38, 49, 255, 139, 155, 180, 255, 192, 203, 220, 255),
+"format": "RGBA8",
+"height": 1,
+"mipmaps": false,
+"width": 3
+}
+
+[sub_resource type="ImageTexture" id="ImageTexture_bo8qk"]
+image = SubResource("Image_kdk8a")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_jqlgk"]
+resource_local_to_scene = true
+shader = ExtResource("3_frd3j")
+shader_parameter/palette_tex = SubResource("ImageTexture_bo8qk")
+shader_parameter/use_mod_palette = false
+shader_parameter/palette_size = 3
+shader_parameter/color_tolerance = 0.01
+shader_parameter/active_count = 3
+shader_parameter/active_indices = Array[int]([0, 1, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1])
+shader_parameter/tint_color = Color(0.75, 0.3, 1, 1)
+shader_parameter/tint_strength = 0.85
+shader_parameter/highlight_mode = false
+shader_parameter/highlight_color = Color(1, 0.9, 0.1, 1)
+
+[sub_resource type="Image" id="Image_wja7x"]
+data = {
+"data": PackedByteArray(66, 36, 49, 255, 74, 40, 49, 255, 206, 206, 214, 255, 118, 96, 104, 255, 189, 202, 222, 255, 162, 151, 159, 255, 66, 40, 49, 255, 189, 206, 230, 255, 148, 151, 170, 255, 134, 134, 143, 255, 82, 117, 156, 255, 239, 166, 115, 255, 186, 150, 129, 255, 175, 154, 156, 255, 82, 40, 41, 255, 129, 97, 99, 255, 222, 210, 214, 255, 189, 109, 74, 255),
+"format": "RGBA8",
+"height": 1,
+"mipmaps": false,
+"width": 18
+}
+
+[sub_resource type="ImageTexture" id="ImageTexture_oed0c"]
+image = SubResource("Image_wja7x")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_neeus"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("13_4614r")
+shader_parameter/source_tex = ExtResource("12_x88t4")
+shader_parameter/palette_tex = SubResource("ImageTexture_oed0c")
+shader_parameter/use_mod_palette = false
+shader_parameter/palette_size = 18
+shader_parameter/color_tolerance = 0.01
+shader_parameter/active_count = 2
+shader_parameter/active_indices = Array[int]([1, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1])
+shader_parameter/tint_color = Color(1, 0.45, 0.15, 1)
+shader_parameter/tint_strength = 0.85
+shader_parameter/highlight_mode = false
+shader_parameter/highlight_color = Color(1, 0.9, 0.1, 1)
+
+[sub_resource type="Image" id="Image_mgx6j"]
+data = {
+"data": PackedByteArray(206, 69, 74, 255, 208, 70, 71, 255, 214, 125, 41, 255, 206, 73, 66, 255, 208, 121, 63, 255, 206, 73, 58, 255, 208, 121, 66, 255, 214, 219, 74, 255, 214, 219, 58, 255, 214, 219, 66, 255, 206, 73, 74, 255, 206, 120, 69, 255, 206, 215, 74, 255, 197, 219, 66, 255, 203, 121, 66, 255, 203, 121, 69, 255, 197, 219, 74, 255, 132, 77, 49, 255, 93, 65, 63, 255, 129, 85, 69, 255, 165, 105, 74, 255, 66, 36, 49, 255, 58, 45, 58, 255),
+"format": "RGBA8",
+"height": 1,
+"mipmaps": false,
+"width": 23
+}
+
+[sub_resource type="ImageTexture" id="ImageTexture_wv7dk"]
+image = SubResource("Image_mgx6j")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_c0063"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("13_4614r")
+shader_parameter/source_tex = ExtResource("4_phkv5")
+shader_parameter/palette_tex = SubResource("ImageTexture_wv7dk")
+shader_parameter/use_mod_palette = false
+shader_parameter/palette_size = 23
+shader_parameter/color_tolerance = 0.01
+shader_parameter/active_count = 3
+shader_parameter/active_indices = Array[int]([0, 1, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1])
+shader_parameter/tint_color = Color(0.15, 0.75, 1, 1)
+shader_parameter/tint_strength = 0.85
+shader_parameter/highlight_mode = false
+shader_parameter/highlight_color = Color(1, 0.9, 0.1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_dhgki"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_d612y"]
+transparency = 2
+alpha_scissor_threshold = 0.01
+alpha_antialiasing_mode = 0
+cull_mode = 2
+shading_mode = 0
+albedo_texture = ExtResource("14_av734")
+texture_filter = 0
+
+[sub_resource type="Image" id="Image_q7pua"]
+data = {
+"data": PackedByteArray(66, 36, 49, 255, 189, 109, 74, 255, 107, 61, 58, 255, 63, 39, 49, 255, 181, 117, 82, 255, 181, 115, 82, 255, 239, 158, 99, 255, 239, 154, 99, 255, 186, 134, 99, 255, 140, 96, 93, 255, 99, 40, 33, 255, 134, 96, 93, 255, 126, 85, 74, 255, 222, 206, 214, 255, 206, 206, 214, 255, 181, 151, 154, 255, 170, 151, 154, 255, 247, 182, 123, 255, 247, 170, 107, 255, 156, 104, 88, 255, 197, 202, 214, 255, 137, 97, 93, 255, 186, 125, 88, 255, 132, 53, 25, 255, 107, 45, 33, 255),
+"format": "RGBA8",
+"height": 1,
+"mipmaps": false,
+"width": 25
+}
+
+[sub_resource type="ImageTexture" id="ImageTexture_qiq68"]
+image = SubResource("Image_q7pua")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_8aa71"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("13_4614r")
+shader_parameter/source_tex = ExtResource("14_av734")
+shader_parameter/palette_tex = SubResource("ImageTexture_qiq68")
+shader_parameter/use_mod_palette = false
+shader_parameter/palette_size = 25
+shader_parameter/color_tolerance = 0.01
+shader_parameter/active_count = 3
+shader_parameter/active_indices = Array[int]([1, 2, 3, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1])
+shader_parameter/tint_color = Color(0.25, 0.95, 0.65, 1)
+shader_parameter/tint_strength = 0.85
+shader_parameter/highlight_mode = false
+shader_parameter/highlight_color = Color(1, 0.9, 0.1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_o8yqj"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7a1ia"]
+transparency = 2
+alpha_scissor_threshold = 0.01
+alpha_antialiasing_mode = 0
+cull_mode = 2
+shading_mode = 0
+albedo_texture = ExtResource("15_dpo23")
+texture_filter = 0
+
+[sub_resource type="Image" id="Image_yl0o7"]
+data = {
+"data": PackedByteArray(63, 39, 49, 255, 74, 40, 49, 255, 134, 100, 96, 255, 195, 159, 143, 255, 255, 219, 189, 255, 41, 36, 58, 255, 58, 219, 255, 255, 52, 158, 189, 255, 66, 36, 49, 255, 0, 154, 222, 255),
+"format": "RGBA8",
+"height": 1,
+"mipmaps": false,
+"width": 10
+}
+
+[sub_resource type="ImageTexture" id="ImageTexture_um1v0"]
+image = SubResource("Image_yl0o7")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_64yuo"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("13_4614r")
+shader_parameter/source_tex = ExtResource("15_dpo23")
+shader_parameter/palette_tex = SubResource("ImageTexture_um1v0")
+shader_parameter/use_mod_palette = false
+shader_parameter/palette_size = 10
+shader_parameter/color_tolerance = 0.01
+shader_parameter/active_count = 2
+shader_parameter/active_indices = Array[int]([1, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1])
+shader_parameter/tint_color = Color(1, 0.25, 0.55, 1)
+shader_parameter/tint_strength = 0.85
+shader_parameter/highlight_mode = false
+shader_parameter/highlight_color = Color(1, 0.9, 0.1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_knhtr"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hafug"]
+transparency = 2
+alpha_scissor_threshold = 0.01
+alpha_antialiasing_mode = 0
+cull_mode = 2
+shading_mode = 0
+albedo_texture = ExtResource("15_dpo23")
+texture_filter = 0
+
+[node name="PaletteTintTest" type="Node2D" unique_id=1345730361]
 script = ExtResource("1_test_script")
 
-[node name="HeaderLabel" type="Label" parent="."]
+[node name="HeaderLabel" type="Label" parent="." unique_id=802468708]
 offset_left = 24.0
 offset_top = 12.0
 offset_right = 500.0
 offset_bottom = 36.0
 text = "2D Nodes (Original | Tinted) — Switch to 3D tab for 3D Nodes"
 
-[node name="Test2D" type="Node2D" parent="."]
+[node name="Test2D" type="Node2D" parent="." unique_id=439430446]
 position = Vector2(24, 52)
 
-[node name="Row_Sprite2D" type="Node2D" parent="Test2D"]
-position = Vector2(0, 0)
+[node name="Row_Sprite2D" type="Node2D" parent="Test2D" unique_id=1160635904]
 
-[node name="Title" type="Label" parent="Test2D/Row_Sprite2D"]
+[node name="Title" type="Label" parent="Test2D/Row_Sprite2D" unique_id=821641554]
 offset_top = 20.0
 offset_right = 170.0
 offset_bottom = 44.0
 text = "Sprite2D"
 
-[node name="Original" type="Sprite2D" parent="Test2D/Row_Sprite2D"]
+[node name="Original" type="Sprite2D" parent="Test2D/Row_Sprite2D" unique_id=188107225]
 texture_filter = 1
 position = Vector2(220, 32)
 scale = Vector2(4, 4)
+texture = ExtResource("2_h8b57")
 
-[node name="Tinted" type="Sprite2D" parent="Test2D/Row_Sprite2D"]
+[node name="Tinted" type="Sprite2D" parent="Test2D/Row_Sprite2D" unique_id=1265853172]
 texture_filter = 1
+material = SubResource("ShaderMaterial_lpw5q")
 position = Vector2(320, 32)
 scale = Vector2(4, 4)
+texture = ExtResource("2_h8b57")
 
-[node name="Row_AnimatedSprite2D" type="Node2D" parent="Test2D"]
+[node name="Row_AnimatedSprite2D" type="Node2D" parent="Test2D" unique_id=1686129117]
 position = Vector2(0, 84)
 
-[node name="Title" type="Label" parent="Test2D/Row_AnimatedSprite2D"]
+[node name="Title" type="Label" parent="Test2D/Row_AnimatedSprite2D" unique_id=1653237035]
 offset_top = 20.0
 offset_right = 170.0
 offset_bottom = 44.0
 text = "AnimatedSprite2D"
 
-[node name="Original" type="AnimatedSprite2D" parent="Test2D/Row_AnimatedSprite2D"]
+[node name="Original" type="AnimatedSprite2D" parent="Test2D/Row_AnimatedSprite2D" unique_id=726370]
 texture_filter = 1
 position = Vector2(220, 32)
 scale = Vector2(4, 4)
+sprite_frames = SubResource("SpriteFrames_2l44a")
+frame_progress = 0.756758
 
-[node name="Tinted" type="AnimatedSprite2D" parent="Test2D/Row_AnimatedSprite2D"]
+[node name="Tinted" type="AnimatedSprite2D" parent="Test2D/Row_AnimatedSprite2D" unique_id=1938004066]
 texture_filter = 1
+material = SubResource("ShaderMaterial_mgx6j")
 position = Vector2(320, 32)
 scale = Vector2(4, 4)
+sprite_frames = SubResource("SpriteFrames_2l44a")
+frame_progress = 0.756758
 
-[node name="Row_TextureRect" type="Node2D" parent="Test2D"]
+[node name="Row_TextureRect" type="Node2D" parent="Test2D" unique_id=1029893615]
 position = Vector2(0, 168)
 
-[node name="Title" type="Label" parent="Test2D/Row_TextureRect"]
+[node name="Title" type="Label" parent="Test2D/Row_TextureRect" unique_id=2029548780]
 offset_top = 20.0
 offset_right = 170.0
 offset_bottom = 44.0
 text = "TextureRect"
 
-[node name="Original" type="TextureRect" parent="Test2D/Row_TextureRect"]
+[node name="Original" type="TextureRect" parent="Test2D/Row_TextureRect" unique_id=1665784343]
 texture_filter = 1
 offset_left = 188.0
 offset_right = 252.0
 offset_bottom = 64.0
+texture = ExtResource("5_83c1j")
 stretch_mode = 5
 
-[node name="Tinted" type="TextureRect" parent="Test2D/Row_TextureRect"]
+[node name="Tinted" type="TextureRect" parent="Test2D/Row_TextureRect" unique_id=1204807634]
 texture_filter = 1
+material = SubResource("ShaderMaterial_d612y")
 offset_left = 288.0
 offset_right = 352.0
 offset_bottom = 64.0
+texture = ExtResource("5_83c1j")
 stretch_mode = 5
 
-[node name="Row_TextureButton" type="Node2D" parent="Test2D"]
+[node name="Row_TextureButton" type="Node2D" parent="Test2D" unique_id=2124948496]
 position = Vector2(0, 252)
 
-[node name="Title" type="Label" parent="Test2D/Row_TextureButton"]
+[node name="Title" type="Label" parent="Test2D/Row_TextureButton" unique_id=410918033]
 offset_top = 20.0
 offset_right = 170.0
 offset_bottom = 44.0
 text = "TextureButton"
 
-[node name="Original" type="TextureButton" parent="Test2D/Row_TextureButton"]
+[node name="Original" type="TextureButton" parent="Test2D/Row_TextureButton" unique_id=469917801]
 texture_filter = 1
 offset_left = 188.0
 offset_right = 252.0
 offset_bottom = 64.0
+texture_normal = ExtResource("6_ybshi")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="Tinted" type="TextureButton" parent="Test2D/Row_TextureButton"]
+[node name="Tinted" type="TextureButton" parent="Test2D/Row_TextureButton" unique_id=1164948146]
 texture_filter = 1
+material = SubResource("ShaderMaterial_7a1ia")
 offset_left = 288.0
 offset_right = 352.0
 offset_bottom = 64.0
+texture_normal = ExtResource("6_ybshi")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="Row_NinePatchRect" type="Node2D" parent="Test2D"]
+[node name="Row_NinePatchRect" type="Node2D" parent="Test2D" unique_id=1254133095]
 position = Vector2(420, 0)
 
-[node name="Title" type="Label" parent="Test2D/Row_NinePatchRect"]
+[node name="Title" type="Label" parent="Test2D/Row_NinePatchRect" unique_id=498865330]
 offset_top = 20.0
 offset_right = 170.0
 offset_bottom = 44.0
 text = "NinePatchRect"
 
-[node name="Original" type="NinePatchRect" parent="Test2D/Row_NinePatchRect"]
+[node name="Original" type="NinePatchRect" parent="Test2D/Row_NinePatchRect" unique_id=221164162]
 texture_filter = 1
 offset_left = 188.0
 offset_right = 252.0
 offset_bottom = 64.0
+texture = ExtResource("7_ansse")
 
-[node name="Tinted" type="NinePatchRect" parent="Test2D/Row_NinePatchRect"]
+[node name="Tinted" type="NinePatchRect" parent="Test2D/Row_NinePatchRect" unique_id=803104141]
 texture_filter = 1
+material = SubResource("ShaderMaterial_hafug")
 offset_left = 288.0
 offset_right = 352.0
 offset_bottom = 64.0
+texture = ExtResource("7_ansse")
 
-[node name="Row_Polygon2D" type="Node2D" parent="Test2D"]
+[node name="Row_Polygon2D" type="Node2D" parent="Test2D" unique_id=1292100077]
 position = Vector2(420, 84)
 
-[node name="Title" type="Label" parent="Test2D/Row_Polygon2D"]
+[node name="Title" type="Label" parent="Test2D/Row_Polygon2D" unique_id=59810343]
 offset_top = 20.0
 offset_right = 170.0
 offset_bottom = 44.0
 text = "Polygon2D"
 
-[node name="Original" type="Polygon2D" parent="Test2D/Row_Polygon2D"]
+[node name="Original" type="Polygon2D" parent="Test2D/Row_Polygon2D" unique_id=1947220105]
 texture_filter = 1
 position = Vector2(188, 0)
+texture = ExtResource("8_2l44a")
 polygon = PackedVector2Array(0, 0, 64, 0, 64, 64, 0, 64)
+uv = PackedVector2Array(0, 0, 16, 0, 16, 16, 0, 16)
 
-[node name="Tinted" type="Polygon2D" parent="Test2D/Row_Polygon2D"]
+[node name="Tinted" type="Polygon2D" parent="Test2D/Row_Polygon2D" unique_id=553746134]
 texture_filter = 1
+material = SubResource("ShaderMaterial_hmdtc")
 position = Vector2(288, 0)
+texture = ExtResource("8_2l44a")
 polygon = PackedVector2Array(0, 0, 64, 0, 64, 64, 0, 64)
+uv = PackedVector2Array(0, 0, 16, 0, 16, 16, 0, 16)
 
-[node name="Row_Line2D" type="Node2D" parent="Test2D"]
+[node name="Row_Line2D" type="Node2D" parent="Test2D" unique_id=660071798]
 position = Vector2(420, 168)
 
-[node name="Title" type="Label" parent="Test2D/Row_Line2D"]
+[node name="Title" type="Label" parent="Test2D/Row_Line2D" unique_id=395869640]
 offset_top = 20.0
 offset_right = 170.0
 offset_bottom = 44.0
 text = "Line2D"
 
-[node name="Original" type="Line2D" parent="Test2D/Row_Line2D"]
+[node name="Original" type="Line2D" parent="Test2D/Row_Line2D" unique_id=56103731]
 texture_filter = 1
 position = Vector2(188, 32)
 points = PackedVector2Array(0, 0, 64, 0)
 width = 64.0
+texture = ExtResource("9_j56jo")
 texture_mode = 2
 
-[node name="Tinted" type="Line2D" parent="Test2D/Row_Line2D"]
+[node name="Tinted" type="Line2D" parent="Test2D/Row_Line2D" unique_id=836805972]
 texture_filter = 1
+material = SubResource("ShaderMaterial_x1aud")
 position = Vector2(288, 32)
 points = PackedVector2Array(0, 0, 64, 0)
 width = 64.0
+texture = ExtResource("9_j56jo")
 texture_mode = 2
 
-[node name="Row_Custom2D" type="Node2D" parent="Test2D"]
+[node name="Row_Custom2D" type="Node2D" parent="Test2D" unique_id=300267453]
 position = Vector2(420, 252)
 
-[node name="Title" type="Label" parent="Test2D/Row_Custom2D"]
+[node name="Title" type="Label" parent="Test2D/Row_Custom2D" unique_id=1229173224]
 offset_top = 20.0
 offset_right = 170.0
 offset_bottom = 44.0
 text = "CustomTexturedNode2D"
 
-[node name="Original" type="Node2D" parent="Test2D/Row_Custom2D"]
+[node name="Original" type="Node2D" parent="Test2D/Row_Custom2D" unique_id=1836526665]
+texture_filter = 1
 position = Vector2(188, 0)
 script = ExtResource("2_custom_2d")
+texture = ExtResource("11_k02gl")
 
-[node name="Tinted" type="Node2D" parent="Test2D/Row_Custom2D"]
+[node name="Tinted" type="Node2D" parent="Test2D/Row_Custom2D" unique_id=1907796806]
+texture_filter = 1
+material = SubResource("ShaderMaterial_jqlgk")
 position = Vector2(288, 0)
 script = ExtResource("2_custom_2d")
+texture = ExtResource("11_k02gl")
 
-[node name="Test3D" type="Node3D" parent="."]
+[node name="Test3D" type="Node3D" parent="." unique_id=1881816660]
 
-[node name="Camera3D" type="Camera3D" parent="Test3D"]
+[node name="Camera3D" type="Camera3D" parent="Test3D" unique_id=1110627341]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.5)
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="Test3D"]
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="Test3D" unique_id=1002137046]
 transform = Transform3D(0.866025, -0.25, 0.433013, 0, 0.866025, 0.5, -0.5, -0.433013, 0.75, 0, 3, 4)
 
-[node name="Row_Sprite3D" type="Node3D" parent="Test3D"]
+[node name="Row_Sprite3D" type="Node3D" parent="Test3D" unique_id=276555886]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 0.8, 0)
 
-[node name="Label3D" type="Label3D" parent="Test3D/Row_Sprite3D"]
+[node name="Label3D" type="Label3D" parent="Test3D/Row_Sprite3D" unique_id=236027503]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 pixel_size = 0.008
 text = "Sprite3D"
 
-[node name="Original" type="Sprite3D" parent="Test3D/Row_Sprite3D"]
+[node name="Original" type="Sprite3D" parent="Test3D/Row_Sprite3D" unique_id=292548186]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 0, 0)
 pixel_size = 0.06
 texture_filter = 0
+texture = ExtResource("12_x88t4")
 
-[node name="Tinted" type="Sprite3D" parent="Test3D/Row_Sprite3D"]
+[node name="Tinted" type="Sprite3D" parent="Test3D/Row_Sprite3D" unique_id=1476729818]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0, 0)
+material_override = SubResource("ShaderMaterial_neeus")
 pixel_size = 0.06
 texture_filter = 0
+texture = ExtResource("12_x88t4")
 
-[node name="Row_AnimatedSprite3D" type="Node3D" parent="Test3D"]
+[node name="Row_AnimatedSprite3D" type="Node3D" parent="Test3D" unique_id=2129166658]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0.8, 0)
 
-[node name="Label3D" type="Label3D" parent="Test3D/Row_AnimatedSprite3D"]
+[node name="Label3D" type="Label3D" parent="Test3D/Row_AnimatedSprite3D" unique_id=957526991]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 pixel_size = 0.008
 text = "AnimatedSprite3D"
 
-[node name="Original" type="AnimatedSprite3D" parent="Test3D/Row_AnimatedSprite3D"]
+[node name="Original" type="AnimatedSprite3D" parent="Test3D/Row_AnimatedSprite3D" unique_id=1291172214]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 0, 0)
 pixel_size = 0.06
 texture_filter = 0
+sprite_frames = SubResource("SpriteFrames_2l44a")
+frame_progress = 0.756758
 
-[node name="Tinted" type="AnimatedSprite3D" parent="Test3D/Row_AnimatedSprite3D"]
+[node name="Tinted" type="AnimatedSprite3D" parent="Test3D/Row_AnimatedSprite3D" unique_id=73094025]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0, 0)
+material_override = SubResource("ShaderMaterial_c0063")
 pixel_size = 0.06
 texture_filter = 0
+sprite_frames = SubResource("SpriteFrames_2l44a")
+frame_progress = 0.756758
 
-[node name="Row_MeshInstance3D" type="Node3D" parent="Test3D"]
+[node name="Row_MeshInstance3D" type="Node3D" parent="Test3D" unique_id=1796026837]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, -1.2, 0)
 
-[node name="Label3D" type="Label3D" parent="Test3D/Row_MeshInstance3D"]
+[node name="Label3D" type="Label3D" parent="Test3D/Row_MeshInstance3D" unique_id=1074130511]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 pixel_size = 0.008
 text = "MeshInstance3D"
 
-[node name="Original" type="MeshInstance3D" parent="Test3D/Row_MeshInstance3D"]
+[node name="Original" type="MeshInstance3D" parent="Test3D/Row_MeshInstance3D" unique_id=724107591]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 0, 0)
+mesh = SubResource("QuadMesh_dhgki")
+surface_material_override/0 = SubResource("StandardMaterial3D_d612y")
 
-[node name="Tinted" type="MeshInstance3D" parent="Test3D/Row_MeshInstance3D"]
+[node name="Tinted" type="MeshInstance3D" parent="Test3D/Row_MeshInstance3D" unique_id=17135305]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0, 0)
+material_override = SubResource("ShaderMaterial_8aa71")
+mesh = SubResource("QuadMesh_dhgki")
+surface_material_override/0 = SubResource("StandardMaterial3D_d612y")
 
-[node name="Row_Custom3D" type="Node3D" parent="Test3D"]
+[node name="Row_Custom3D" type="Node3D" parent="Test3D" unique_id=769938340]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, -1.2, 0)
 
-[node name="Label3D" type="Label3D" parent="Test3D/Row_Custom3D"]
+[node name="Label3D" type="Label3D" parent="Test3D/Row_Custom3D" unique_id=1231355543]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 pixel_size = 0.008
 text = "CustomTexturedNode3D"
 
-[node name="Original" type="MeshInstance3D" parent="Test3D/Row_Custom3D"]
+[node name="Original" type="MeshInstance3D" parent="Test3D/Row_Custom3D" unique_id=1296685521]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 0, 0)
+mesh = SubResource("QuadMesh_o8yqj")
+surface_material_override/0 = SubResource("StandardMaterial3D_7a1ia")
 script = ExtResource("3_custom_3d")
+texture = ExtResource("15_dpo23")
 
-[node name="Tinted" type="MeshInstance3D" parent="Test3D/Row_Custom3D"]
+[node name="Tinted" type="MeshInstance3D" parent="Test3D/Row_Custom3D" unique_id=535224723]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0, 0)
+material_override = SubResource("ShaderMaterial_64yuo")
+mesh = SubResource("QuadMesh_knhtr")
+surface_material_override/0 = SubResource("StandardMaterial3D_hafug")
 script = ExtResource("3_custom_3d")
+texture = ExtResource("15_dpo23")

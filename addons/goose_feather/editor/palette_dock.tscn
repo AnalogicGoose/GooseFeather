@@ -1,6 +1,10 @@
 [gd_scene format=3 uid="uid://4rqiqvs285el"]
 
 [ext_resource type="Script" path="res://addons/goose_feather/editor/palette_dock.gd" id="1_dock_script"]
+[ext_resource type="Texture2D" path="res://addons/goose_feather/icons/goose_feather.svg" id="2_icon_main"]
+[ext_resource type="Texture2D" path="res://addons/goose_feather/icons/palette_extract.svg" id="3_icon_extract"]
+[ext_resource type="Texture2D" path="res://addons/goose_feather/icons/palette_layer.svg" id="4_icon_layer"]
+[ext_resource type="Texture2D" path="res://addons/goose_feather/icons/palette_clear.svg" id="5_icon_clear"]
 
 [node name="Goose Feather" type="MarginContainer"]
 anchors_preset = 15
@@ -29,7 +33,14 @@ theme_override_constants/separation = 10
 
 [node name="HeaderBar" type="HBoxContainer" parent="MainScroll/RootVBox"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 6
+
+[node name="HeaderIcon" type="TextureRect" parent="MainScroll/RootVBox/HeaderBar"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_icon_main")
+stretch_mode = 5
 
 [node name="TitleLabel" type="Label" parent="MainScroll/RootVBox/HeaderBar"]
 layout_mode = 2
@@ -54,7 +65,7 @@ theme_override_constants/separation = 6
 [node name="SourceLabel" type="Label" parent="MainScroll/RootVBox/SourceCard/SourceVBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
-text = "Source & Output"
+text = "Source & Palette Folder"
 
 [node name="SceneNodeRow" type="HBoxContainer" parent="MainScroll/RootVBox/SourceCard/SourceVBox"]
 layout_mode = 2
@@ -69,13 +80,13 @@ text_overrun_behavior = 3
 
 [node name="FromNodeButton" type="Button" parent="MainScroll/RootVBox/SourceCard/SourceVBox/SceneNodeRow"]
 layout_mode = 2
-tooltip_text = "Load texture and tint from selected 2D node"
+tooltip_text = "Reload texture and tint from selected 2D/3D node"
 theme_override_font_sizes/font_size = 11
 text = "Pick Node"
 
 [node name="LiveSyncToggle" type="CheckBox" parent="MainScroll/RootVBox/SourceCard/SourceVBox/SceneNodeRow"]
 layout_mode = 2
-tooltip_text = "Automatically apply tint changes to the selected 2D node in the editor"
+tooltip_text = "Automatically apply tint changes to the selected 2D/3D node"
 theme_override_font_sizes/font_size = 11
 button_pressed = true
 text = "Auto"
@@ -84,34 +95,47 @@ text = "Auto"
 layout_mode = 2
 base_type = "Texture2D"
 
-[node name="OutputRow" type="HBoxContainer" parent="MainScroll/RootVBox/SourceCard/SourceVBox"]
+[node name="FolderPathLabel" type="Label" parent="MainScroll/RootVBox/SourceCard/SourceVBox"]
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_font_sizes/font_size = 10
+text = "Folder: res://assets/palettes/..."
+text_overrun_behavior = 3
 
-[node name="OutputPathEdit" type="LineEdit" parent="MainScroll/RootVBox/SourceCard/SourceVBox/OutputRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-placeholder_text = "res://assets/palettes/custom_palette.png"
-
-[node name="BrowseButton" type="Button" parent="MainScroll/RootVBox/SourceCard/SourceVBox/OutputRow"]
-custom_minimum_size = Vector2(32, 0)
-layout_mode = 2
-tooltip_text = "Choose output PNG path"
-text = "..."
-
-[node name="PaletteActionsRow" type="HBoxContainer" parent="MainScroll/RootVBox/SourceCard/SourceVBox"]
+[node name="VariantRow" type="HBoxContainer" parent="MainScroll/RootVBox/SourceCard/SourceVBox"]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="ExtractButton" type="Button" parent="MainScroll/RootVBox/SourceCard/SourceVBox/PaletteActionsRow"]
+[node name="VariantNameEdit" type="LineEdit" parent="MainScroll/RootVBox/SourceCard/SourceVBox/VariantRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Extract Palette"
+text = "mod_palette"
+placeholder_text = "variant_name (e.g. fire_tint)"
 
-[node name="SaveButton" type="Button" parent="MainScroll/RootVBox/SourceCard/SourceVBox/PaletteActionsRow"]
+[node name="ExtractSaveButton" type="Button" parent="MainScroll/RootVBox/SourceCard/SourceVBox/VariantRow"]
+layout_mode = 2
+text = "Extract & Save"
+icon = ExtResource("3_icon_extract")
+
+[node name="FolderPalettesRow" type="HBoxContainer" parent="MainScroll/RootVBox/SourceCard/SourceVBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="FolderPalettesOption" type="OptionButton" parent="MainScroll/RootVBox/SourceCard/SourceVBox/FolderPalettesRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Save PNG"
+
+[node name="LoadPaletteButton" type="Button" parent="MainScroll/RootVBox/SourceCard/SourceVBox/FolderPalettesRow"]
+layout_mode = 2
+tooltip_text = "Apply selected palette by reference"
+theme_override_font_sizes/font_size = 11
+text = "Load"
+
+[node name="MergeLayerButton" type="Button" parent="MainScroll/RootVBox/SourceCard/SourceVBox/FolderPalettesRow"]
+layout_mode = 2
+tooltip_text = "Merge selected palette as a multi-color layer"
+theme_override_font_sizes/font_size = 11
+text = "Layer"
+icon = ExtResource("4_icon_layer")
 
 [node name="PaletteCard" type="PanelContainer" parent="MainScroll/RootVBox"]
 layout_mode = 2
@@ -139,6 +163,13 @@ text = "All"
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
 text = "None"
+
+[node name="ClearLayerButton" type="Button" parent="MainScroll/RootVBox/PaletteCard/PaletteVBox/PaletteHeaderRow"]
+layout_mode = 2
+tooltip_text = "Clear all painted color layers"
+theme_override_font_sizes/font_size = 11
+text = "Reset"
+icon = ExtResource("5_icon_clear")
 
 [node name="SelectedLabel" type="Label" parent="MainScroll/RootVBox/PaletteCard/PaletteVBox"]
 layout_mode = 2
@@ -220,7 +251,7 @@ theme_override_constants/separation = 4
 [node name="TintPreviewTitle" type="Label" parent="MainScroll/RootVBox/PreviewCard/PreviewVBox/PreviewsRow/TintPreviewBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
-text = "Runtime Tint"
+text = "Multi-Color Preview"
 horizontal_alignment = 1
 
 [node name="TintPreviewPanel" type="PanelContainer" parent="MainScroll/RootVBox/PreviewCard/PreviewVBox/PreviewsRow/TintPreviewBox"]
@@ -249,7 +280,7 @@ theme_override_constants/separation = 6
 [node name="TintTitle" type="Label" parent="MainScroll/RootVBox/TintCard/TintVBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
-text = "Runtime Tint & Code"
+text = "Layer Color & Export"
 
 [node name="TintHeaderRow" type="HBoxContainer" parent="MainScroll/RootVBox/TintCard/TintVBox"]
 layout_mode = 2
@@ -258,7 +289,7 @@ theme_override_constants/separation = 8
 [node name="TintLabel" type="Label" parent="MainScroll/RootVBox/TintCard/TintVBox/TintHeaderRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Tint Color"
+text = "Paint Selected"
 
 [node name="TintColorPicker" type="ColorPickerButton" parent="MainScroll/RootVBox/TintCard/TintVBox/TintHeaderRow"]
 custom_minimum_size = Vector2(72, 26)
@@ -302,10 +333,10 @@ theme_override_constants/separation = 6
 [node name="CopyCodeButton" type="Button" parent="MainScroll/RootVBox/TintCard/TintVBox/CodeActionsRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Copy set_tint()"
+text = "Copy Code"
 
 [node name="StatusLabel" type="Label" parent="MainScroll/RootVBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
-text = "Select a Texture2D to extract its palette."
+text = "Select a Texture2D or 2D/3D node to start."
 autowrap_mode = 3

@@ -1,23 +1,24 @@
 # Goose Feather
 
-A modular, self-contained **Godot 4** plugin by **AnalogicGoose** for palette extraction, interactive pixel-index inspection, and zero-disk runtime palette tinting across **2D, 3D, UI, animated, and custom user nodes**.
+A modular, self-contained **Godot 4** plugin by **AnalogicGoose** for palette extraction, interactive pixel-index inspection, multi-color layered palettes, and zero-disk runtime palette tinting across **2D, 3D, UI, animated, and custom user nodes**.
 
 ---
 
 ## Features
 
-- **Palette Extraction**: Extracts unique opaque colors from any `Texture2D` (including VRAM-compressed textures and `AtlasTexture` frames) in discovery order.
-- **N × 1 Palette PNG Export**: Generates and saves `N × 1` pixel `RGBA8` palette textures with nearest-neighbor sampling in the shader.
+- **Lossless Palette Extraction**: Extracts unique opaque colors from any `Texture2D` (reading uncompressed source PNGs when available to avoid VRAM S3TC artifacts, plus full `SpriteFrames` scanning across all animation frames).
+- **Per-Texture Palette Folders & Asset References**:
+  - Unified **Extract & Save** saves `palette_base.png` and `<variant>.png` inside `res://assets/palettes/<subpath>/<texture_name>/`.
+  - Palettes are referenced as Godot `Texture2D` assets—editing and re-saving a palette PNG updates all nodes referencing it automatically.
+  - Enforces folder scoping so a texture only loads palettes from its own palette folder.
+- **Multi-Color & Layered Tinting**:
+  - Paint different palette indices with independent colors in the dock, or merge multiple saved palettes (`Layer` / `GoosePaletteTint.apply_multi_palette()`).
+- **Adaptive Tolerance**: Automatically adapts `color_tolerance` (`0.05` for `AnimatedSprite2D`/`AnimatedSprite3D`, `0.045` for `AtlasTexture`/`CompressedTexture2D`, `0.02` for uncompressed static textures).
+- **Inspector Integration**: Integrated directly with `Texture` / `SpriteFrames` / `Material Override` properties in the Inspector, displaying a **`TINTED`** / **`Original`** status badge, palette folder dropdown, **Edit Palette in Dock**, and **Clear Tint**.
 - **Interactive Editor Dock**:
-  - Click swatches or click directly on the sprite preview to toggle palette indices.
-  - Real-time pulsing **Index Highlight** and **Runtime Tint** previews with checkerboard transparency backgrounds.
-  - **Auto** live sync to the currently selected 2D/3D scene node in the editor viewport (no need to run the game).
-  - One-click `set_tint()` GDScript snippet generator.
-- **Inspector Integration**: Selecting any 2D or 3D scene node that holds a `Texture2D` (`Sprite2D`, `AnimatedSprite2D`, `TextureRect`, `TextureButton`, `NinePatchRect`, `Polygon2D`, `Line2D`, `Sprite3D`, `AnimatedSprite3D`, `MeshInstance3D`, or custom user nodes) adds a **Goose Feather** header in the Inspector to jump straight into the dock or clear the tint.
-- **Zero-Disk Runtime Tinting**:
-  - Preserves relative luminance/shading and alpha.
-  - Auto-assigns the 2D (`canvas_item`) or 3D (`spatial`) shader material if the target node does not have one yet.
-  - Caches runtime-generated palettes in memory when no pre-saved palette PNG is passed.
+  - Auto-loads any selected 2D/3D node in the Scene Tree (just like the Inspector) without overwriting existing tints.
+  - Click swatches or click pixels directly on the sprite preview to toggle indices.
+  - Live **Auto** sync to the 2D/3D editor viewport without launching the game.
 
 ---
 
@@ -43,21 +44,24 @@ A modular, self-contained **Godot 4** plugin by **AnalogicGoose** for palette ex
 2. Open **Project → Project Settings → Plugins** and enable **Goose Feather**.
 3. The **Goose Feather** dock will appear on the right-hand dock slot.
 
-Everything required by the plugin (including its shaders, editor UI, and test suite) is encapsulated inside `addons/goose_feather/`.
+Everything required by the plugin (shaders, editor UI, custom SVG icons, and test suite) is encapsulated inside `addons/goose_feather/`.
 
 ---
 
 ## Runtime API
 
 ```gdscript
-# Basic usage (auto-extracts & caches palette from the node's texture on first call)
+# 1. Single-tint API (auto-adapts tolerance for animated/compressed nodes)
 GoosePaletteTint.set_tint(sprite, [1, 2], Color(1.0, 0.25, 0.25, 1.0), 0.85)
 
-# Explicit pre-saved N x 1 palette PNG (recommended for production)
-const STAFF_PALETTE := preload("res://assets/palettes/weapons/wpn_staff_blue_palette.png")
-GoosePaletteTint.set_tint(sprite, [1, 2], Color(0.2, 0.8, 1.0, 1.0), 0.90, 0.01, STAFF_PALETTE)
+# 2. Reference-based multi-color / mod palette PNG (updates across all scenes when edited)
+const FIRE_MOD := preload("res://assets/palettes/props/campfire_16x16/arcane_flame.png")
+GoosePaletteTint.apply_palette(campfire, FIRE_MOD, null, 0.90)
 
-# Remove tint shader from a 2D or 3D node
+# 3. Combine multiple mod palette layers at runtime
+GoosePaletteTint.apply_multi_palette(hero_sprite, [ARMOR_MOD, WEAPON_MOD], null, 0.90)
+
+# 4. Remove tint shader from a 2D or 3D node
 GoosePaletteTint.clear_tint(sprite)
 ```
 
@@ -79,13 +83,18 @@ addons/goose_feather/
 ├── goose_feather.gd                  # EditorPlugin entry point
 ├── core/
 │   ├── palette_data.gd               # GoosePaletteData Resource
-│   ├── palette_extractor.gd          # GoosePaletteExtractor
-│   ├── palette_generator.gd          # GoosePaletteGenerator (N x 1 PNG)
+│   ├── palette_extractor.gd          # GoosePaletteExtractor (PNG & SpriteFrames)
+│   ├── palette_generator.gd          # GoosePaletteGenerator (per-texture folders & merging)
 │   └── palette_tint.gd               # GoosePaletteTint runtime & editor API
 ├── editor/
 │   ├── palette_dock.tscn             # Dock UI scene
 │   ├── palette_dock.gd               # GoosePaletteDock controller
 │   └── palette_inspector_plugin.gd   # GoosePaletteInspectorPlugin
+├── icons/
+│   ├── goose_feather.svg
+│   ├── palette_extract.svg
+│   ├── palette_layer.svg
+│   └── palette_clear.svg
 ├── shaders/
 │   ├── palette_indexed_tint.gdshader     # 2D canvas_item shader
 │   └── palette_indexed_tint_3d.gdshader  # 3D spatial shader

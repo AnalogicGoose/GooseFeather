@@ -22,7 +22,7 @@ window/stretch/aspect="expand"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/gitot/plugin.cfg", "res://addons/goose_feather/plugin.cfg", "res://addons/script-ide/plugin.cfg")
+enabled=PackedStringArray("res://addons/gitot/plugin.cfg", "res://addons/goose_feather/plugin.cfg", "res://addons/script-ide/plugin.cfg", "res://addons/godot_mcp/plugin.cfg")
 
 [gui]
 
