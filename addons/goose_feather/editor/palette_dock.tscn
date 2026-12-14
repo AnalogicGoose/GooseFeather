@@ -1,0 +1,311 @@
+[gd_scene format=3 uid="uid://4rqiqvs285el"]
+
+[ext_resource type="Script" path="res://addons/goose_feather/editor/palette_dock.gd" id="1_dock_script"]
+
+[node name="Goose Feather" type="MarginContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+script = ExtResource("1_dock_script")
+
+[node name="MainScroll" type="ScrollContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="RootVBox" type="VBoxContainer" parent="MainScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="HeaderBar" type="HBoxContainer" parent="MainScroll/RootVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TitleLabel" type="Label" parent="MainScroll/RootVBox/HeaderBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+text = "Goose Feather"
+
+[node name="ColorCountBadge" type="Label" parent="MainScroll/RootVBox/HeaderBar"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "0 colors"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="SourceCard" type="PanelContainer" parent="MainScroll/RootVBox"]
+layout_mode = 2
+
+[node name="SourceVBox" type="VBoxContainer" parent="MainScroll/RootVBox/SourceCard"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SourceLabel" type="Label" parent="MainScroll/RootVBox/SourceCard/SourceVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Source & Output"
+
+[node name="SceneNodeRow" type="HBoxContainer" parent="MainScroll/RootVBox/SourceCard/SourceVBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="SelectedNodeLabel" type="Label" parent="MainScroll/RootVBox/SourceCard/SourceVBox/SceneNodeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 11
+text = "Node: (none)"
+text_overrun_behavior = 3
+
+[node name="FromNodeButton" type="Button" parent="MainScroll/RootVBox/SourceCard/SourceVBox/SceneNodeRow"]
+layout_mode = 2
+tooltip_text = "Load texture and tint from selected 2D node"
+theme_override_font_sizes/font_size = 11
+text = "Pick Node"
+
+[node name="LiveSyncToggle" type="CheckBox" parent="MainScroll/RootVBox/SourceCard/SourceVBox/SceneNodeRow"]
+layout_mode = 2
+tooltip_text = "Automatically apply tint changes to the selected 2D node in the editor"
+theme_override_font_sizes/font_size = 11
+button_pressed = true
+text = "Auto"
+
+[node name="TexturePicker" type="EditorResourcePicker" parent="MainScroll/RootVBox/SourceCard/SourceVBox"]
+layout_mode = 2
+base_type = "Texture2D"
+
+[node name="OutputRow" type="HBoxContainer" parent="MainScroll/RootVBox/SourceCard/SourceVBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="OutputPathEdit" type="LineEdit" parent="MainScroll/RootVBox/SourceCard/SourceVBox/OutputRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "res://assets/palettes/custom_palette.png"
+
+[node name="BrowseButton" type="Button" parent="MainScroll/RootVBox/SourceCard/SourceVBox/OutputRow"]
+custom_minimum_size = Vector2(32, 0)
+layout_mode = 2
+tooltip_text = "Choose output PNG path"
+text = "..."
+
+[node name="PaletteActionsRow" type="HBoxContainer" parent="MainScroll/RootVBox/SourceCard/SourceVBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ExtractButton" type="Button" parent="MainScroll/RootVBox/SourceCard/SourceVBox/PaletteActionsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Extract Palette"
+
+[node name="SaveButton" type="Button" parent="MainScroll/RootVBox/SourceCard/SourceVBox/PaletteActionsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Save PNG"
+
+[node name="PaletteCard" type="PanelContainer" parent="MainScroll/RootVBox"]
+layout_mode = 2
+
+[node name="PaletteVBox" type="VBoxContainer" parent="MainScroll/RootVBox/PaletteCard"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="PaletteHeaderRow" type="HBoxContainer" parent="MainScroll/RootVBox/PaletteCard/PaletteVBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="PaletteTitle" type="Label" parent="MainScroll/RootVBox/PaletteCard/PaletteVBox/PaletteHeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 12
+text = "Palette Indices"
+
+[node name="SelectAllButton" type="Button" parent="MainScroll/RootVBox/PaletteCard/PaletteVBox/PaletteHeaderRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "All"
+
+[node name="ClearSelectionButton" type="Button" parent="MainScroll/RootVBox/PaletteCard/PaletteVBox/PaletteHeaderRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "None"
+
+[node name="SelectedLabel" type="Label" parent="MainScroll/RootVBox/PaletteCard/PaletteVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Selected: []"
+autowrap_mode = 3
+
+[node name="PaletteScroll" type="ScrollContainer" parent="MainScroll/RootVBox/PaletteCard/PaletteVBox"]
+custom_minimum_size = Vector2(0, 108)
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="PaletteFlow" type="HFlowContainer" parent="MainScroll/RootVBox/PaletteCard/PaletteVBox/PaletteScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+
+[node name="PreviewCard" type="PanelContainer" parent="MainScroll/RootVBox"]
+layout_mode = 2
+
+[node name="PreviewVBox" type="VBoxContainer" parent="MainScroll/RootVBox/PreviewCard"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="PreviewHeaderRow" type="HBoxContainer" parent="MainScroll/RootVBox/PreviewCard/PreviewVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PreviewTitle" type="Label" parent="MainScroll/RootVBox/PreviewCard/PreviewVBox/PreviewHeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 12
+text = "Interactive Preview"
+
+[node name="HighlightToggle" type="CheckBox" parent="MainScroll/RootVBox/PreviewCard/PreviewVBox/PreviewHeaderRow"]
+layout_mode = 2
+button_pressed = true
+text = "Highlight"
+
+[node name="PreviewsRow" type="HBoxContainer" parent="MainScroll/RootVBox/PreviewCard/PreviewVBox"]
+custom_minimum_size = Vector2(0, 148)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="IndexPreviewBox" type="VBoxContainer" parent="MainScroll/RootVBox/PreviewCard/PreviewVBox/PreviewsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="IndexPreviewTitle" type="Label" parent="MainScroll/RootVBox/PreviewCard/PreviewVBox/PreviewsRow/IndexPreviewBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Click Pixel to Pick"
+horizontal_alignment = 1
+
+[node name="IndexPreviewPanel" type="PanelContainer" parent="MainScroll/RootVBox/PreviewCard/PreviewVBox/PreviewsRow/IndexPreviewBox"]
+clip_contents = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="IndexCheckerBg" type="ColorRect" parent="MainScroll/RootVBox/PreviewCard/PreviewVBox/PreviewsRow/IndexPreviewBox/IndexPreviewPanel"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="IndexPreviewRect" type="TextureRect" parent="MainScroll/RootVBox/PreviewCard/PreviewVBox/PreviewsRow/IndexPreviewBox/IndexPreviewPanel"]
+texture_filter = 1
+layout_mode = 2
+mouse_default_cursor_shape = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TintPreviewBox" type="VBoxContainer" parent="MainScroll/RootVBox/PreviewCard/PreviewVBox/PreviewsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="TintPreviewTitle" type="Label" parent="MainScroll/RootVBox/PreviewCard/PreviewVBox/PreviewsRow/TintPreviewBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Runtime Tint"
+horizontal_alignment = 1
+
+[node name="TintPreviewPanel" type="PanelContainer" parent="MainScroll/RootVBox/PreviewCard/PreviewVBox/PreviewsRow/TintPreviewBox"]
+clip_contents = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="TintCheckerBg" type="ColorRect" parent="MainScroll/RootVBox/PreviewCard/PreviewVBox/PreviewsRow/TintPreviewBox/TintPreviewPanel"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TintPreviewRect" type="TextureRect" parent="MainScroll/RootVBox/PreviewCard/PreviewVBox/PreviewsRow/TintPreviewBox/TintPreviewPanel"]
+texture_filter = 1
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TintCard" type="PanelContainer" parent="MainScroll/RootVBox"]
+layout_mode = 2
+
+[node name="TintVBox" type="VBoxContainer" parent="MainScroll/RootVBox/TintCard"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TintTitle" type="Label" parent="MainScroll/RootVBox/TintCard/TintVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Runtime Tint & Code"
+
+[node name="TintHeaderRow" type="HBoxContainer" parent="MainScroll/RootVBox/TintCard/TintVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TintLabel" type="Label" parent="MainScroll/RootVBox/TintCard/TintVBox/TintHeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Tint Color"
+
+[node name="TintColorPicker" type="ColorPickerButton" parent="MainScroll/RootVBox/TintCard/TintVBox/TintHeaderRow"]
+custom_minimum_size = Vector2(72, 26)
+layout_mode = 2
+color = Color(1, 0.2, 0.2, 1)
+
+[node name="TintStrengthRow" type="HBoxContainer" parent="MainScroll/RootVBox/TintCard/TintVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="StrengthLabel" type="Label" parent="MainScroll/RootVBox/TintCard/TintVBox/TintStrengthRow"]
+layout_mode = 2
+text = "Strength"
+
+[node name="TintStrengthSlider" type="HSlider" parent="MainScroll/RootVBox/TintCard/TintVBox/TintStrengthRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.01
+value = 0.85
+
+[node name="StrengthValueLabel" type="Label" parent="MainScroll/RootVBox/TintCard/TintVBox/TintStrengthRow"]
+custom_minimum_size = Vector2(38, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "85%"
+horizontal_alignment = 2
+
+[node name="SnippetEdit" type="TextEdit" parent="MainScroll/RootVBox/TintCard/TintVBox"]
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+editable = false
+wrap_mode = 1
+
+[node name="CodeActionsRow" type="HBoxContainer" parent="MainScroll/RootVBox/TintCard/TintVBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="CopyCodeButton" type="Button" parent="MainScroll/RootVBox/TintCard/TintVBox/CodeActionsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Copy set_tint()"
+
+[node name="StatusLabel" type="Label" parent="MainScroll/RootVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Select a Texture2D to extract its palette."
+autowrap_mode = 3

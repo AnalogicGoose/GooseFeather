@@ -11,6 +11,7 @@ config_version=5
 [application]
 
 config/name="Goose Feather"
+run/main_scene="res://tests/palette_tint_test.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icon.svg"
 
@@ -18,6 +19,10 @@ config/icon="res://icon.svg"
 
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/gitot/plugin.cfg", "res://addons/goose_feather/plugin.cfg", "res://addons/script-ide/plugin.cfg")
 
 [gui]
 
@@ -33,5 +38,6 @@ joypads/ignore_joypad_on_unfocused_application=true
 
 [rendering]
 
+textures/canvas_textures/default_texture_filter=0
 rendering_device/driver.windows="d3d12"
 lights_and_shadows/multi_bounce_occlusion/enabled=true

@@ -1,0 +1,252 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://addons/goose_feather/tests/use_cases_demo.gd" id="1_demo_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/weapons/wpn_staff_blue.png" id="2_staff"]
+[ext_resource type="Texture2D" path="res://assets/sprites/weapons/wpn_sword_copper.png" id="3_sword"]
+[ext_resource type="Texture2D" path="res://assets/sprites/armor_shields/gear_shild_iron.png" id="4_shield"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/item_potion_red.png" id="5_potion"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/enemy_lich.png" id="6_lich"]
+
+[node name="UseCasesDemo" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_demo_script")
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MainVBox" type="VBoxContainer" parent="Center"]
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="TitleLabel" type="Label" parent="Center/MainVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Goose Feather — Runtime Use Cases"
+horizontal_alignment = 1
+
+[node name="GuiCard" type="PanelContainer" parent="Center/MainVBox"]
+layout_mode = 2
+
+[node name="GuiVBox" type="VBoxContainer" parent="Center/MainVBox/GuiCard"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="GuiTitle" type="Label" parent="Center/MainVBox/GuiCard/GuiVBox"]
+layout_mode = 2
+text = "1. RPG Equipment / Inventory Menu (Selective UI Tinting)"
+
+[node name="SlotsRow" type="HBoxContainer" parent="Center/MainVBox/GuiCard/GuiVBox"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 16
+
+[node name="StaffSlot" type="PanelContainer" parent="Center/MainVBox/GuiCard/GuiVBox/SlotsRow"]
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 2
+
+[node name="Icon" type="TextureRect" parent="Center/MainVBox/GuiCard/GuiVBox/SlotsRow/StaffSlot"]
+texture_filter = 1
+layout_mode = 2
+texture = ExtResource("2_staff")
+stretch_mode = 5
+
+[node name="SwordSlot" type="PanelContainer" parent="Center/MainVBox/GuiCard/GuiVBox/SlotsRow"]
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 2
+
+[node name="Icon" type="TextureRect" parent="Center/MainVBox/GuiCard/GuiVBox/SlotsRow/SwordSlot"]
+texture_filter = 1
+layout_mode = 2
+texture = ExtResource("3_sword")
+stretch_mode = 5
+
+[node name="ShieldSlot" type="PanelContainer" parent="Center/MainVBox/GuiCard/GuiVBox/SlotsRow"]
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 2
+
+[node name="Icon" type="TextureRect" parent="Center/MainVBox/GuiCard/GuiVBox/SlotsRow/ShieldSlot"]
+texture_filter = 1
+layout_mode = 2
+texture = ExtResource("4_shield")
+stretch_mode = 5
+
+[node name="PotionSlot" type="PanelContainer" parent="Center/MainVBox/GuiCard/GuiVBox/SlotsRow"]
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 2
+
+[node name="Icon" type="TextureRect" parent="Center/MainVBox/GuiCard/GuiVBox/SlotsRow/PotionSlot"]
+texture_filter = 1
+layout_mode = 2
+texture = ExtResource("5_potion")
+stretch_mode = 5
+
+[node name="ThemeButtons" type="HBoxContainer" parent="Center/MainVBox/GuiCard/GuiVBox"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 8
+
+[node name="ResetBtn" type="Button" parent="Center/MainVBox/GuiCard/GuiVBox/ThemeButtons"]
+layout_mode = 2
+text = "Original"
+
+[node name="FireBtn" type="Button" parent="Center/MainVBox/GuiCard/GuiVBox/ThemeButtons"]
+layout_mode = 2
+text = "Fire"
+
+[node name="IceBtn" type="Button" parent="Center/MainVBox/GuiCard/GuiVBox/ThemeButtons"]
+layout_mode = 2
+text = "Ice"
+
+[node name="PoisonBtn" type="Button" parent="Center/MainVBox/GuiCard/GuiVBox/ThemeButtons"]
+layout_mode = 2
+text = "Poison"
+
+[node name="ArcaneBtn" type="Button" parent="Center/MainVBox/GuiCard/GuiVBox/ThemeButtons"]
+layout_mode = 2
+text = "Arcane"
+
+[node name="AnimCard" type="PanelContainer" parent="Center/MainVBox"]
+layout_mode = 2
+
+[node name="AnimVBox" type="VBoxContainer" parent="Center/MainVBox/AnimCard"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="AnimTitle" type="Label" parent="Center/MainVBox/AnimCard/AnimVBox"]
+layout_mode = 2
+text = "2. Animated Elemental Campfires & Enemy Variants (Zero Extra Files)"
+
+[node name="FiresRow" type="HBoxContainer" parent="Center/MainVBox/AnimCard/AnimVBox"]
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 42
+
+[node name="FireNormal" type="Control" parent="Center/MainVBox/AnimCard/AnimVBox/FiresRow"]
+custom_minimum_size = Vector2(64, 80)
+layout_mode = 2
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Center/MainVBox/AnimCard/AnimVBox/FiresRow/FireNormal"]
+texture_filter = 1
+position = Vector2(32, 32)
+scale = Vector2(4, 4)
+
+[node name="Label" type="Label" parent="Center/MainVBox/AnimCard/AnimVBox/FiresRow/FireNormal"]
+layout_mode = 0
+offset_top = 64.0
+offset_right = 64.0
+offset_bottom = 84.0
+text = "Normal"
+horizontal_alignment = 1
+
+[node name="FireBlue" type="Control" parent="Center/MainVBox/AnimCard/AnimVBox/FiresRow"]
+custom_minimum_size = Vector2(64, 80)
+layout_mode = 2
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Center/MainVBox/AnimCard/AnimVBox/FiresRow/FireBlue"]
+texture_filter = 1
+position = Vector2(32, 32)
+scale = Vector2(4, 4)
+
+[node name="Label" type="Label" parent="Center/MainVBox/AnimCard/AnimVBox/FiresRow/FireBlue"]
+layout_mode = 0
+offset_top = 64.0
+offset_right = 64.0
+offset_bottom = 84.0
+text = "Arcane"
+horizontal_alignment = 1
+
+[node name="FireGreen" type="Control" parent="Center/MainVBox/AnimCard/AnimVBox/FiresRow"]
+custom_minimum_size = Vector2(64, 80)
+layout_mode = 2
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Center/MainVBox/AnimCard/AnimVBox/FiresRow/FireGreen"]
+texture_filter = 1
+position = Vector2(32, 32)
+scale = Vector2(4, 4)
+
+[node name="Label" type="Label" parent="Center/MainVBox/AnimCard/AnimVBox/FiresRow/FireGreen"]
+layout_mode = 0
+offset_top = 64.0
+offset_right = 64.0
+offset_bottom = 84.0
+text = "Fel"
+horizontal_alignment = 1
+
+[node name="FirePurple" type="Control" parent="Center/MainVBox/AnimCard/AnimVBox/FiresRow"]
+custom_minimum_size = Vector2(64, 80)
+layout_mode = 2
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Center/MainVBox/AnimCard/AnimVBox/FiresRow/FirePurple"]
+texture_filter = 1
+position = Vector2(32, 32)
+scale = Vector2(4, 4)
+
+[node name="Label" type="Label" parent="Center/MainVBox/AnimCard/AnimVBox/FiresRow/FirePurple"]
+layout_mode = 0
+offset_top = 64.0
+offset_right = 64.0
+offset_bottom = 84.0
+text = "Shadow"
+horizontal_alignment = 1
+
+[node name="EnemiesRow" type="HBoxContainer" parent="Center/MainVBox/AnimCard/AnimVBox"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 32
+
+[node name="EnemyNormal" type="VBoxContainer" parent="Center/MainVBox/AnimCard/AnimVBox/EnemiesRow"]
+layout_mode = 2
+
+[node name="Icon" type="TextureRect" parent="Center/MainVBox/AnimCard/AnimVBox/EnemiesRow/EnemyNormal"]
+texture_filter = 1
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+texture = ExtResource("6_lich")
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="Center/MainVBox/AnimCard/AnimVBox/EnemiesRow/EnemyNormal"]
+layout_mode = 2
+text = "Lich (Base)"
+horizontal_alignment = 1
+
+[node name="EnemyFire" type="VBoxContainer" parent="Center/MainVBox/AnimCard/AnimVBox/EnemiesRow"]
+layout_mode = 2
+
+[node name="Icon" type="TextureRect" parent="Center/MainVBox/AnimCard/AnimVBox/EnemiesRow/EnemyFire"]
+texture_filter = 1
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+texture = ExtResource("6_lich")
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="Center/MainVBox/AnimCard/AnimVBox/EnemiesRow/EnemyFire"]
+layout_mode = 2
+text = "Pyro Lich"
+horizontal_alignment = 1
+
+[node name="EnemyIce" type="VBoxContainer" parent="Center/MainVBox/AnimCard/AnimVBox/EnemiesRow"]
+layout_mode = 2
+
+[node name="Icon" type="TextureRect" parent="Center/MainVBox/AnimCard/AnimVBox/EnemiesRow/EnemyIce"]
+texture_filter = 1
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+texture = ExtResource("6_lich")
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="Center/MainVBox/AnimCard/AnimVBox/EnemiesRow/EnemyIce"]
+layout_mode = 2
+text = "Frost Lich"
+horizontal_alignment = 1

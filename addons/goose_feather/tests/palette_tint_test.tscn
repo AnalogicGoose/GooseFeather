@@ -1,0 +1,258 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://addons/goose_feather/tests/palette_tint_test.gd" id="1_test_script"]
+[ext_resource type="Script" path="res://addons/goose_feather/tests/custom_textured_node_2d.gd" id="2_custom_2d"]
+[ext_resource type="Script" path="res://addons/goose_feather/tests/custom_textured_node_3d.gd" id="3_custom_3d"]
+
+[node name="PaletteTintTest" type="Node2D"]
+script = ExtResource("1_test_script")
+
+[node name="HeaderLabel" type="Label" parent="."]
+offset_left = 24.0
+offset_top = 12.0
+offset_right = 500.0
+offset_bottom = 36.0
+text = "2D Nodes (Original | Tinted) — Switch to 3D tab for 3D Nodes"
+
+[node name="Test2D" type="Node2D" parent="."]
+position = Vector2(24, 52)
+
+[node name="Row_Sprite2D" type="Node2D" parent="Test2D"]
+position = Vector2(0, 0)
+
+[node name="Title" type="Label" parent="Test2D/Row_Sprite2D"]
+offset_top = 20.0
+offset_right = 170.0
+offset_bottom = 44.0
+text = "Sprite2D"
+
+[node name="Original" type="Sprite2D" parent="Test2D/Row_Sprite2D"]
+texture_filter = 1
+position = Vector2(220, 32)
+scale = Vector2(4, 4)
+
+[node name="Tinted" type="Sprite2D" parent="Test2D/Row_Sprite2D"]
+texture_filter = 1
+position = Vector2(320, 32)
+scale = Vector2(4, 4)
+
+[node name="Row_AnimatedSprite2D" type="Node2D" parent="Test2D"]
+position = Vector2(0, 84)
+
+[node name="Title" type="Label" parent="Test2D/Row_AnimatedSprite2D"]
+offset_top = 20.0
+offset_right = 170.0
+offset_bottom = 44.0
+text = "AnimatedSprite2D"
+
+[node name="Original" type="AnimatedSprite2D" parent="Test2D/Row_AnimatedSprite2D"]
+texture_filter = 1
+position = Vector2(220, 32)
+scale = Vector2(4, 4)
+
+[node name="Tinted" type="AnimatedSprite2D" parent="Test2D/Row_AnimatedSprite2D"]
+texture_filter = 1
+position = Vector2(320, 32)
+scale = Vector2(4, 4)
+
+[node name="Row_TextureRect" type="Node2D" parent="Test2D"]
+position = Vector2(0, 168)
+
+[node name="Title" type="Label" parent="Test2D/Row_TextureRect"]
+offset_top = 20.0
+offset_right = 170.0
+offset_bottom = 44.0
+text = "TextureRect"
+
+[node name="Original" type="TextureRect" parent="Test2D/Row_TextureRect"]
+texture_filter = 1
+offset_left = 188.0
+offset_right = 252.0
+offset_bottom = 64.0
+stretch_mode = 5
+
+[node name="Tinted" type="TextureRect" parent="Test2D/Row_TextureRect"]
+texture_filter = 1
+offset_left = 288.0
+offset_right = 352.0
+offset_bottom = 64.0
+stretch_mode = 5
+
+[node name="Row_TextureButton" type="Node2D" parent="Test2D"]
+position = Vector2(0, 252)
+
+[node name="Title" type="Label" parent="Test2D/Row_TextureButton"]
+offset_top = 20.0
+offset_right = 170.0
+offset_bottom = 44.0
+text = "TextureButton"
+
+[node name="Original" type="TextureButton" parent="Test2D/Row_TextureButton"]
+texture_filter = 1
+offset_left = 188.0
+offset_right = 252.0
+offset_bottom = 64.0
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Tinted" type="TextureButton" parent="Test2D/Row_TextureButton"]
+texture_filter = 1
+offset_left = 288.0
+offset_right = 352.0
+offset_bottom = 64.0
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Row_NinePatchRect" type="Node2D" parent="Test2D"]
+position = Vector2(420, 0)
+
+[node name="Title" type="Label" parent="Test2D/Row_NinePatchRect"]
+offset_top = 20.0
+offset_right = 170.0
+offset_bottom = 44.0
+text = "NinePatchRect"
+
+[node name="Original" type="NinePatchRect" parent="Test2D/Row_NinePatchRect"]
+texture_filter = 1
+offset_left = 188.0
+offset_right = 252.0
+offset_bottom = 64.0
+
+[node name="Tinted" type="NinePatchRect" parent="Test2D/Row_NinePatchRect"]
+texture_filter = 1
+offset_left = 288.0
+offset_right = 352.0
+offset_bottom = 64.0
+
+[node name="Row_Polygon2D" type="Node2D" parent="Test2D"]
+position = Vector2(420, 84)
+
+[node name="Title" type="Label" parent="Test2D/Row_Polygon2D"]
+offset_top = 20.0
+offset_right = 170.0
+offset_bottom = 44.0
+text = "Polygon2D"
+
+[node name="Original" type="Polygon2D" parent="Test2D/Row_Polygon2D"]
+texture_filter = 1
+position = Vector2(188, 0)
+polygon = PackedVector2Array(0, 0, 64, 0, 64, 64, 0, 64)
+
+[node name="Tinted" type="Polygon2D" parent="Test2D/Row_Polygon2D"]
+texture_filter = 1
+position = Vector2(288, 0)
+polygon = PackedVector2Array(0, 0, 64, 0, 64, 64, 0, 64)
+
+[node name="Row_Line2D" type="Node2D" parent="Test2D"]
+position = Vector2(420, 168)
+
+[node name="Title" type="Label" parent="Test2D/Row_Line2D"]
+offset_top = 20.0
+offset_right = 170.0
+offset_bottom = 44.0
+text = "Line2D"
+
+[node name="Original" type="Line2D" parent="Test2D/Row_Line2D"]
+texture_filter = 1
+position = Vector2(188, 32)
+points = PackedVector2Array(0, 0, 64, 0)
+width = 64.0
+texture_mode = 2
+
+[node name="Tinted" type="Line2D" parent="Test2D/Row_Line2D"]
+texture_filter = 1
+position = Vector2(288, 32)
+points = PackedVector2Array(0, 0, 64, 0)
+width = 64.0
+texture_mode = 2
+
+[node name="Row_Custom2D" type="Node2D" parent="Test2D"]
+position = Vector2(420, 252)
+
+[node name="Title" type="Label" parent="Test2D/Row_Custom2D"]
+offset_top = 20.0
+offset_right = 170.0
+offset_bottom = 44.0
+text = "CustomTexturedNode2D"
+
+[node name="Original" type="Node2D" parent="Test2D/Row_Custom2D"]
+position = Vector2(188, 0)
+script = ExtResource("2_custom_2d")
+
+[node name="Tinted" type="Node2D" parent="Test2D/Row_Custom2D"]
+position = Vector2(288, 0)
+script = ExtResource("2_custom_2d")
+
+[node name="Test3D" type="Node3D" parent="."]
+
+[node name="Camera3D" type="Camera3D" parent="Test3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.5)
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="Test3D"]
+transform = Transform3D(0.866025, -0.25, 0.433013, 0, 0.866025, 0.5, -0.5, -0.433013, 0.75, 0, 3, 4)
+
+[node name="Row_Sprite3D" type="Node3D" parent="Test3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 0.8, 0)
+
+[node name="Label3D" type="Label3D" parent="Test3D/Row_Sprite3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+pixel_size = 0.008
+text = "Sprite3D"
+
+[node name="Original" type="Sprite3D" parent="Test3D/Row_Sprite3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 0, 0)
+pixel_size = 0.06
+texture_filter = 0
+
+[node name="Tinted" type="Sprite3D" parent="Test3D/Row_Sprite3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0, 0)
+pixel_size = 0.06
+texture_filter = 0
+
+[node name="Row_AnimatedSprite3D" type="Node3D" parent="Test3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0.8, 0)
+
+[node name="Label3D" type="Label3D" parent="Test3D/Row_AnimatedSprite3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+pixel_size = 0.008
+text = "AnimatedSprite3D"
+
+[node name="Original" type="AnimatedSprite3D" parent="Test3D/Row_AnimatedSprite3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 0, 0)
+pixel_size = 0.06
+texture_filter = 0
+
+[node name="Tinted" type="AnimatedSprite3D" parent="Test3D/Row_AnimatedSprite3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0, 0)
+pixel_size = 0.06
+texture_filter = 0
+
+[node name="Row_MeshInstance3D" type="Node3D" parent="Test3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, -1.2, 0)
+
+[node name="Label3D" type="Label3D" parent="Test3D/Row_MeshInstance3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+pixel_size = 0.008
+text = "MeshInstance3D"
+
+[node name="Original" type="MeshInstance3D" parent="Test3D/Row_MeshInstance3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 0, 0)
+
+[node name="Tinted" type="MeshInstance3D" parent="Test3D/Row_MeshInstance3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0, 0)
+
+[node name="Row_Custom3D" type="Node3D" parent="Test3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, -1.2, 0)
+
+[node name="Label3D" type="Label3D" parent="Test3D/Row_Custom3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+pixel_size = 0.008
+text = "CustomTexturedNode3D"
+
+[node name="Original" type="MeshInstance3D" parent="Test3D/Row_Custom3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 0, 0)
+script = ExtResource("3_custom_3d")
+
+[node name="Tinted" type="MeshInstance3D" parent="Test3D/Row_Custom3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0, 0)
+script = ExtResource("3_custom_3d")
