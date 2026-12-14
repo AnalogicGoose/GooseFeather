@@ -7,6 +7,7 @@
     <img src="https://img.shields.io/badge/Godot-4.8-478CBF?logo=godotengine&logoColor=white" alt="Godot 4.8" />
     <img src="https://img.shields.io/badge/Language-GDScript%20%2B%20GDShader-355570" alt="GDScript + GDShader" />
     <img src="https://img.shields.io/badge/Version-0.1.0-blue" alt="Version 0.1.0" />
+    <img src="https://img.shields.io/badge/License-MIT-green" alt="MIT License" />
     <img src="https://img.shields.io/badge/Status-Active%20Development-success" alt="Status" />
   </p>
 
@@ -147,7 +148,13 @@ goose-feather/
 - [x] 2D (`canvas_item`) and 3D (`spatial`) luminance-preserving shaders
 - [x] Inspector integration with `TINTED` / `Original` status badge and folder-scoped palette loader
 - [ ] Record an animated GIF of the interactive Editor Dock workflow
-- [ ] Add a `LICENSE` file for public release
+- [x] Add a `LICENSE` file for public release
+
+---
+
+## License
+
+Distributed under the MIT License. See [`LICENSE`](LICENSE) for more information.
 
 ---
 
