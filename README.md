@@ -1,4 +1,4 @@
-# Goose Feather
+# <img src="addons/goose_feather/icons/goose_feather.svg" width="28" height="28" alt="Goose Feather Logo" /> Goose Feather
 
 A modular, self-contained **Godot 4** plugin by **AnalogicGoose** for palette extraction, interactive pixel-index inspection, multi-color layered palettes, and zero-disk runtime palette tinting across **2D, 3D, UI, animated, and custom user nodes**.
 
@@ -6,14 +6,14 @@ A modular, self-contained **Godot 4** plugin by **AnalogicGoose** for palette ex
 
 ## Features
 
-- **Lossless Palette Extraction**: Extracts unique opaque colors from any `Texture2D` (reading uncompressed source PNGs when available to avoid VRAM S3TC artifacts, plus full `SpriteFrames` scanning across all animation frames).
-- **Per-Texture Palette Folders & Asset References**:
+- <img src="addons/goose_feather/icons/palette_extract.svg" width="16" height="16" alt="Extract" /> **Lossless Palette Extraction**: Extracts unique opaque colors from any `Texture2D` (reading uncompressed source PNGs when available to avoid VRAM S3TC artifacts, plus full `SpriteFrames` scanning across all animation frames).
+- <img src="addons/goose_feather/icons/goose_feather.svg" width="16" height="16" alt="Folders" /> **Per-Texture Palette Folders & Asset References**:
   - Unified **Extract & Save** saves `palette_base.png` and `<variant>.png` inside `res://assets/palettes/<subpath>/<texture_name>/`.
   - Palettes are referenced as Godot `Texture2D` assets—editing and re-saving a palette PNG updates all nodes referencing it automatically.
   - Enforces folder scoping so a texture only loads palettes from its own palette folder.
-- **Multi-Color & Layered Tinting**:
+- <img src="addons/goose_feather/icons/palette_layer.svg" width="16" height="16" alt="Layer" /> **Multi-Color & Layered Tinting**:
   - Paint different palette indices with independent colors in the dock, or merge multiple saved palettes (`Layer` / `GoosePaletteTint.apply_multi_palette()`).
-- **Adaptive Tolerance**: Automatically adapts `color_tolerance` (`0.05` for `AnimatedSprite2D`/`AnimatedSprite3D`, `0.045` for `AtlasTexture`/`CompressedTexture2D`, `0.02` for uncompressed static textures).
+- <img src="addons/goose_feather/icons/palette_clear.svg" width="16" height="16" alt="Reset" /> **Adaptive Tolerance & Clean Reset**: Automatically adapts `color_tolerance` (`0.05` for `AnimatedSprite2D`/`AnimatedSprite3D`, `0.045` for `AtlasTexture`/`CompressedTexture2D`, `0.02` for uncompressed static textures) and lets you reset layers or clear shaders in one click.
 - **Inspector Integration**: Integrated directly with `Texture` / `SpriteFrames` / `Material Override` properties in the Inspector, displaying a **`TINTED`** / **`Original`** status badge, palette folder dropdown, **Edit Palette in Dock**, and **Clear Tint**.
 - **Interactive Editor Dock**:
   - Auto-loads any selected 2D/3D node in the Scene Tree (just like the Inspector) without overwriting existing tints.
