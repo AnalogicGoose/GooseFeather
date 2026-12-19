@@ -1,14 +1,17 @@
 <div align="center">
-  <img src="addons/goose_feather/icons/goose_feather.svg" alt="Goose Feather Logo" width="72" height="72" />
-  <h1>Goose Feather</h1>
-  <p><strong>Modular palette extraction, interactive index picking, and zero-disk runtime palette tinting for Godot 4.</strong></p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/hero-light.svg" />
+    <img src="docs/images/hero-light.svg" alt="Goose Feather. One texture. Every colour." width="100%" />
+  </picture>
+  <p>Modular palette extraction, interactive index picking, and zero-disk runtime palette tinting for Godot 4.</p>
 
   <p>
-    <img src="https://img.shields.io/badge/Godot-4.8-478CBF?logo=godotengine&logoColor=white" alt="Godot 4.8" />
-    <img src="https://img.shields.io/badge/Language-GDScript%20%2B%20GDShader-355570" alt="GDScript + GDShader" />
-    <img src="https://img.shields.io/badge/Version-0.1.0-blue" alt="Version 0.1.0" />
-    <img src="https://img.shields.io/badge/License-MIT-green" alt="MIT License" />
-    <img src="https://img.shields.io/badge/Status-Active%20Development-success" alt="Status" />
+    <img src="https://img.shields.io/badge/Godot-4.8-478CBF?logo=godotengine&logoColor=white&style=flat&labelColor=1D1D1F&color=0071E3" alt="Godot 4.8" />
+    <img src="https://img.shields.io/badge/Language-GDScript%20%2B%20GDShader-355570?style=flat&labelColor=1D1D1F&color=0071E3" alt="GDScript + GDShader" />
+    <img src="https://img.shields.io/badge/Version-0.1.0-blue?style=flat&labelColor=1D1D1F&color=0071E3" alt="Version 0.1.0" />
+    <img src="https://img.shields.io/badge/License-MIT-green?style=flat&labelColor=1D1D1F&color=0071E3" alt="MIT License" />
+    <img src="https://img.shields.io/badge/Status-Active%20Development-success?style=flat&labelColor=1D1D1F&color=0071E3" alt="Status" />
   </p>
 
   <br />
